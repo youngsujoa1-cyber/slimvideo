@@ -25,12 +25,16 @@ internal object AudioAacConverter {
      * 성공하면 true. 실패하면 false (부르는 쪽에서 원본 복사 또는 무음으로 진행)
      *
      * @param targetBitrate AAC 출력 비트레이트 (초경량 모드는 96k, 그 밖에는 128k)
+     * @param startUs 원본에서 이 시각부터 (0 이면 처음부터)
+     * @param endUs 원본에서 이 시각까지만 (0 이면 끝까지)
      */
     fun convert(
         context: Context,
         uri: Uri,
         targetFile: File,
         targetBitrate: Int,
+        startUs: Long = 0L,
+        endUs: Long = 0L,
         isCancelled: () -> Boolean
     ): Boolean {
         var decoder: MediaCodec? = null
@@ -41,6 +45,9 @@ internal object AudioAacConverter {
             extractor = MediaExtractor().apply { setDataSource(context, uri, null) }
             val audioTrack = findTrack(extractor, "audio/") ?: return false
             extractor.selectTrack(audioTrack)
+            if (startUs > 0L) {
+                runCatching { extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC) }
+            }
             val sourceFormat = extractor.getTrackFormat(audioTrack)
 
             val sourceMime = sourceFormat.getString(MediaFormat.KEY_MIME) ?: return false
@@ -77,8 +84,16 @@ internal object AudioAacConverter {
                             )
                             inputEos = true
                         } else {
-                            decoder.queueInputBuffer(inIndex, 0, size, extractor.sampleTime, 0)
-                            extractor.advance()
+                            val sampleTime = extractor.sampleTime.coerceAtLeast(0L)
+                            if (endUs > 0L && sampleTime >= endUs) {
+                                decoder.queueInputBuffer(
+                                    inIndex, 0, 0, sampleTime, MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                                )
+                                inputEos = true
+                            } else {
+                                decoder.queueInputBuffer(inIndex, 0, size, sampleTime, 0)
+                                extractor.advance()
+                            }
                         }
                     }
                 }
@@ -124,7 +139,11 @@ internal object AudioAacConverter {
                         outIndex >= 0 -> {
                             val pcm = decoder.getOutputBuffer(outIndex) ?: continue
                             val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
-                            if (info.size > 0 && !isConfig && encoder != null) {
+                            // 자른 구간 밖의 PCM 은 인코더에 넣지 않는다
+                            val outTimeUs = info.presentationTimeUs
+                            val beforeStart = startUs > 0L && outTimeUs < startUs
+                            val afterEnd = endUs > 0L && outTimeUs > endUs
+                            if (info.size > 0 && !isConfig && encoder != null && !beforeStart && !afterEnd) {
                                 pcm.position(info.offset)
                                 pcm.limit(info.offset + info.size)
                                 val encIn = waitForInput(encoder)
@@ -133,8 +152,10 @@ internal object AudioAacConverter {
                                     if (encBuffer != null) {
                                         encBuffer.clear()
                                         encBuffer.put(pcm)
+                                        // 다시 만든 m4a 는 0 부터 시작하도록 시각을 당긴다
+                                        val relTimeUs = (outTimeUs - startUs).coerceAtLeast(0L)
                                         encoder.queueInputBuffer(
-                                            encIn, 0, info.size, info.presentationTimeUs, 0
+                                            encIn, 0, info.size, relTimeUs, 0
                                         )
                                     } else {
                                         Log.w(TAG, "AAC 인코더 입력 버퍼 없음")

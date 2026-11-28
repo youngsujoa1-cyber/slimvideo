@@ -2,6 +2,7 @@ package com.youngsu.slimvideo.ui
 
 import android.Manifest
 import android.content.Intent
+import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
@@ -15,6 +16,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -26,13 +28,16 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.youngsu.slimvideo.R
 import com.youngsu.slimvideo.ads.AdManager
 import com.youngsu.slimvideo.compress.CompressManager
 import com.youngsu.slimvideo.compress.CompressRequest
 import com.youngsu.slimvideo.compress.CompressService
+import com.youngsu.slimvideo.compress.SourceCleanup
 import com.youngsu.slimvideo.data.AppLanguage
 import com.youngsu.slimvideo.data.AppPrefs
+import com.youngsu.slimvideo.data.Session
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -50,7 +55,7 @@ class MainActivity : AppCompatActivity() {
     private var bottomInset = 0
 
     /** 첫 실행 언어 선택 화면 (고르기 전까지만 떠 있다) */
-    private var languagePicker: View? = null
+    private var languagePicker: LanguagePicker? = null
 
     /** 압축이 끝나 전면 광고를 아직 보여 주지 않았는지 */
     private var interstitialDue = false
@@ -59,13 +64,22 @@ class MainActivity : AppCompatActivity() {
     /** 저장소 권한(Android 9 이하)을 허용받은 뒤 실행할 동작 */
     private var pendingAfterStoragePermission: (() -> Unit)? = null
 
-    private val pickVideo = registerForActivityResult(PickVideoContract()) { uri ->
-        if (uri == null) return@registerForActivityResult
-        runCatching {
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    private val pickVideo = registerForActivityResult(PickVideosContract()) { uris ->
+        if (uris.isEmpty()) return@registerForActivityResult
+        uris.forEach { uri ->
+            // 원본 삭제까지 할 수 있도록 쓰기 권한도 함께 보관한다 (제공자에 따라 읽기만 될 수 있다)
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }.onFailure {
+                runCatching {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            }
         }
-        bottomNav.selectedItemId = R.id.nav_home
-        (screens[R.id.nav_home] as? HomeScreen)?.loadVideo(uri)
+        handlePickedUris(uris)
     }
 
     private val requestStoragePermission = registerForActivityResult(
@@ -83,6 +97,18 @@ class MainActivity : AppCompatActivity() {
     private val requestNotificationPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { /* 거절해도 압축은 그대로 진행한다 */ }
+
+    /** 시스템 원본 삭제 확인 창의 결과 */
+    private val deleteOriginalsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            toast(getString(R.string.originals_deleted))
+            screens[currentTab]?.refresh()
+        } else {
+            toast(getString(R.string.originals_delete_cancelled))
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -163,6 +189,7 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 if (languagePicker != null) {
                     // 첫 실행 언어 선택 전에는 뒤로 가기로 빠져나가지 않는다
+                    if (languagePicker?.onClose != null) dismissLanguagePicker() else return
                     return
                 }
                 if (CompressManager.isRunning) {
@@ -177,8 +204,6 @@ class MainActivity : AppCompatActivity() {
         })
 
         // 배너가 붙어 높이가 바뀌면 인셋을 다시 계산한다.
-        // (예전처럼 viewTreeObserver.addOnGlobalLayoutListener 로 매 레이아웃마다 부르면
-        //  레이아웃 직후·그리기 직전에 화면을 다시 만들어 빈 화면이 됐다)
         adContainer.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             val sizeChanged = (right - left != oldRight - oldLeft) || (bottom - top != oldBottom - oldTop)
             if (sizeChanged) adContainer.post { applyInsets() }
@@ -220,7 +245,6 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * 인셋 반영 — 화면을 다시 만들지 않고 **여백과 탭 바 높이만** 바꾼다.
-     * 화면 쪽 setSystemInsets 도 여백만 갱신하므로 레이아웃이 끝나기를 기다리는 일이 없다.
      */
     private fun applyInsets() {
         val adVisible = adContainer.childCount > 0 && adContainer.visibility == View.VISIBLE
@@ -231,7 +255,7 @@ class MainActivity : AppCompatActivity() {
             applyTabBarBottomInset(bottomInset)
             adContainer.updatePadding(bottom = 0)
         }
-        languagePicker?.updatePadding(top = topInset, bottom = bottomInset)
+        languagePicker?.applyInsets(topInset, bottomInset)
         if (topInset != appliedTopInset) {
             appliedTopInset = topInset
             screens.values.forEach { it.setSystemInsets(topInset) }
@@ -269,12 +293,13 @@ class MainActivity : AppCompatActivity() {
         )
         screen.setSystemInsets(topInset)
         screen.refresh()
-        if (itemId == R.id.nav_library || itemId == R.id.nav_settings) {
+        if (itemId != R.id.nav_home) {
             AdManager.preloadInterstitial(this)
         }
     }
 
     private fun createScreen(itemId: Int): Screen = when (itemId) {
+        R.id.nav_tools -> ToolsScreen(this)
         R.id.nav_library -> LibraryScreen(this)
         R.id.nav_settings -> SettingsScreen(this)
         else -> HomeScreen(this)
@@ -282,7 +307,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun savedTab(savedInstanceState: Bundle?): Int {
         val tab = savedInstanceState?.getInt(STATE_TAB) ?: R.id.nav_home
-        return if (tab == R.id.nav_library || tab == R.id.nav_settings) tab else R.id.nav_home
+        return if (tab == R.id.nav_tools || tab == R.id.nav_library || tab == R.id.nav_settings) {
+            tab
+        } else {
+            R.id.nav_home
+        }
     }
 
     fun openTab(itemId: Int) {
@@ -291,22 +320,33 @@ class MainActivity : AppCompatActivity() {
 
     fun currentTabId(): Int = currentTab
 
-    // ------------------------------------------- 첫 실행 언어 선택 (온보딩)
+    // ------------------------------------------- 언어 선택 (첫 실행·설정)
 
     private fun showLanguagePickerIfNeeded() {
         if (AppPrefs.get(this).languageChosen) return
-        val picker = LanguagePicker(this) { tag -> onLanguagePicked(tag) }
-        languagePicker = picker.view
+        showLanguagePicker(firstRun = true)
+    }
+
+    /** 설정에서도 같은 화면을 쓴다 (원형 국기 목록) */
+    fun showLanguagePicker(firstRun: Boolean = false) {
+        dismissLanguagePicker()
+        val picker = LanguagePicker(this, canClose = !firstRun) { tag -> onLanguagePicked(tag, firstRun) }
+        if (!firstRun) {
+            picker.onClose = { dismissLanguagePicker() }
+        }
+        languagePicker = picker
         rootFrame.addView(
             picker.view,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
-        applyInsets()
+        picker.applyInsets(topInset, bottomInset)
     }
 
-    private fun onLanguagePicked(tag: String) {
-        // 다시 만들어져도 선택 화면이 또 뜨지 않도록 먼저 저장한다
-        AppPrefs.get(this).languageChosen = true
+    private fun onLanguagePicked(tag: String, firstRun: Boolean) {
+        if (firstRun) {
+            // 다시 만들어져도 선택 화면이 또 뜨지 않도록 먼저 저장한다
+            AppPrefs.get(this).languageChosen = true
+        }
         dismissLanguagePicker()
         if (tag != AppLanguage.currentTag()) {
             AppLanguage.apply(tag)
@@ -314,34 +354,67 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dismissLanguagePicker() {
-        languagePicker?.let { rootFrame.removeView(it) }
+        languagePicker?.let { rootFrame.removeView(it.view) }
         languagePicker = null
     }
 
     // ------------------------------------------------------------ actions
 
-    fun pickVideo() {
+    /** 동영상 고르기 — 여러 개도 고를 수 있다 (일괄 압축) */
+    fun pickVideos() {
         runCatching { pickVideo.launch(Unit) }
             .onFailure { toast(getString(R.string.error_read)) }
     }
 
-    /** 압축 시작 — 권한 확인, 알림 서비스, 실제 작업 순서 */
-    fun beginCompression(request: CompressRequest) {
+    fun pickVideo() = pickVideos()
+
+    private fun handlePickedUris(uris: List<Uri>) {
+        val home = homeScreen()
+        if (currentTab == R.id.nav_tools) {
+            // 도구는 한 영상씩 — 첫 번째만 쓰고 알려 준다
+            if (uris.size > 1) toast(getString(R.string.tool_single_video))
+            home.loadVideos(uris.take(1)) { screens[R.id.nav_tools]?.refresh() }
+            return
+        }
+        bottomNav.selectedItemId = R.id.nav_home
+        home.loadVideos(uris)
+    }
+
+    /** 홈 화면을 아직 만들지 않았어도(다른 탭에서 시작) 고른 영상을 넘길 수 있게 */
+    private fun homeScreen(): HomeScreen =
+        (screens[R.id.nav_home] as? HomeScreen) ?: HomeScreen(this).also { screens[R.id.nav_home] = it }
+
+    /** 도구(GIF·오디오)도 Android 9 이하에서는 저장소 권한이 필요하다 */
+    fun beginTool(action: () -> Unit) {
         val needsStorage = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
             PackageManager.PERMISSION_GRANTED
         if (needsStorage) {
-            pendingAfterStoragePermission = { startCompressionNow(request) }
+            pendingAfterStoragePermission = action
             requestStoragePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         } else {
-            startCompressionNow(request)
+            action()
         }
     }
 
-    private fun startCompressionNow(request: CompressRequest) {
+    /** 압축 시작 — 권한 확인, 알림 서비스, 실제 작업 순서 */
+    fun beginCompression(requests: List<CompressRequest>) {
+        if (requests.isEmpty()) return
+        val needsStorage = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needsStorage) {
+            pendingAfterStoragePermission = { startCompressionNow(requests) }
+            requestStoragePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            startCompressionNow(requests)
+        }
+    }
+
+    private fun startCompressionNow(requests: List<CompressRequest>) {
         requestNotificationPermissionIfNeeded()
         // 상태를 먼저 Running 으로 만든 뒤 서비스를 띄운다 — 서비스가 Idle 을 보고 곧바로 내려가지 않게
-        val started = CompressManager.start(this, request)
+        val started = CompressManager.start(this, requests)
         if (started) {
             CompressService.start(this)
         } else {
@@ -358,15 +431,68 @@ class MainActivity : AppCompatActivity() {
         startActivity(PlayerActivity.intent(this, uri))
     }
 
-    fun shareVideo(uri: Uri) {
+    fun shareVideo(uri: Uri) = shareFile(uri, "video/mp4")
+
+    fun shareFile(uri: Uri, mime: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "video/mp4"
+            type = mime
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         runCatching {
             startActivity(Intent.createChooser(intent, getString(R.string.share)))
         }.onFailure { toast(getString(R.string.share_failed)) }
+    }
+
+    /** 시스템 앱으로 열기 (GIF 등) */
+    fun openFile(uri: Uri, mime: String) {
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mime)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        runCatching { startActivity(intent) }
+            .onFailure { toast(getString(R.string.open_failed)) }
+    }
+
+    /**
+     * 원본 삭제 — 먼저 한 번 더 물어보고, Android 11 이상은 시스템 확인 창을 띄운다.
+     * 사용자가 확인해야만 지워진다.
+     */
+    fun confirmDeleteOriginals(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.delete_originals_title, uris.size))
+            .setMessage(getString(R.string.delete_originals_body))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ -> deleteOriginals(uris) }
+            .show()
+    }
+
+    private fun deleteOriginals(uris: List<Uri>) {
+        // 갤러리에서 고른 문서 URI 는 MediaStore URI 로 바꿔야 시스템 확인 창을 쓸 수 있다
+        val mapped = SourceCleanup.toMediaStoreUris(this, uris)
+        val sender: IntentSender? = mapped?.let { SourceCleanup.createDeleteRequest(this, it) }
+        if (sender != null) {
+            runCatching {
+                deleteOriginalsLauncher.launch(IntentSenderRequest.Builder(sender).build())
+            }.onFailure {
+                fallbackDelete(uris)
+            }
+            return
+        }
+        fallbackDelete(uris)
+    }
+
+    private fun fallbackDelete(uris: List<Uri>) {
+        val deleted = SourceCleanup.deleteDirect(this, uris)
+        if (deleted == uris.size) {
+            toast(getString(R.string.originals_deleted))
+        } else if (deleted > 0) {
+            toast(getString(R.string.originals_delete_partial, deleted, uris.size))
+        } else {
+            toast(getString(R.string.originals_delete_failed))
+        }
+        screens[currentTab]?.refresh()
     }
 
     fun toast(message: String) {
@@ -435,7 +561,7 @@ class MainActivity : AppCompatActivity() {
             contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         bottomNav.selectedItemId = R.id.nav_home
-        (screens[R.id.nav_home] as? HomeScreen)?.loadVideo(uri)
+        homeScreen().loadVideo(uri)
     }
 
     companion object {

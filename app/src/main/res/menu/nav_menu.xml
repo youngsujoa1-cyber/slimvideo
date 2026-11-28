@@ -5,6 +5,10 @@
         android:icon="@drawable/ic_compress"
         android:title="@string/tab_home" />
     <item
+        android:id="@+id/nav_tools"
+        android:icon="@drawable/ic_tools"
+        android:title="@string/tab_tools" />
+    <item
         android:id="@+id/nav_library"
         android:icon="@drawable/ic_library"
         android:title="@string/tab_library" />

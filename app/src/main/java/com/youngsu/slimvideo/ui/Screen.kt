@@ -30,29 +30,49 @@ abstract class Screen(protected val host: MainActivity) {
  */
 class PickVideoContract : ActivityResultContract<Unit, Uri?>() {
 
-    override fun createIntent(context: Context, input: Unit): Intent =
-        Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "*/*"
-            putExtra(
-                Intent.EXTRA_MIME_TYPES,
-                arrayOf(
-                    "video/*",
-                    "video/mp4",
-                    "video/quicktime",
-                    "video/x-matroska",
-                    "video/webm",
-                    "video/3gpp",
-                    "video/3gpp2",
-                    "video/x-msvideo",
-                    "video/x-m4v",
-                    "video/mp2t",
-                    "application/x-matroska"
-                )
-            )
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+    override fun createIntent(context: Context, input: Unit): Intent = pickIntent(multiple = false)
 
     override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
         if (resultCode == android.app.Activity.RESULT_OK) intent?.data else null
 }
+
+/** 여러 동영상 고르기 (v1.1.0 일괄 압축) — 고른 순서대로 URI 목록을 돌려준다 */
+class PickVideosContract : ActivityResultContract<Unit, List<Uri>>() {
+
+    override fun createIntent(context: Context, input: Unit): Intent = pickIntent(multiple = true)
+
+    override fun parseResult(resultCode: Int, intent: Intent?): List<Uri> {
+        if (resultCode != android.app.Activity.RESULT_OK || intent == null) return emptyList()
+        val clip = intent.clipData
+        if (clip != null && clip.itemCount > 0) {
+            return (0 until clip.itemCount).mapNotNull { index -> clip.getItemAt(index).uri }
+        }
+        return listOfNotNull(intent.data)
+    }
+}
+
+/** 파일 앱에서 동영상 고르기 — 한 개/여러 개 공통 */
+private fun pickIntent(multiple: Boolean): Intent =
+    Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+        addCategory(Intent.CATEGORY_OPENABLE)
+        type = "*/*"
+        if (multiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        putExtra(
+            Intent.EXTRA_MIME_TYPES,
+            arrayOf(
+                "video/*",
+                "video/mp4",
+                "video/quicktime",
+                "video/x-matroska",
+                "video/webm",
+                "video/3gpp",
+                "video/3gpp2",
+                "video/x-msvideo",
+                "video/x-m4v",
+                "video/mp2t",
+                "application/x-matroska"
+            )
+        )
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    }

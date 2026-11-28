@@ -2,7 +2,6 @@ package com.youngsu.slimvideo.ui
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -19,6 +18,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.slider.RangeSlider
 import com.youngsu.slimvideo.R
 import com.youngsu.slimvideo.compress.CompressError
 import com.youngsu.slimvideo.compress.CompressManager
@@ -29,15 +30,14 @@ import com.youngsu.slimvideo.compress.MediaProbe
 import com.youngsu.slimvideo.compress.VideoInfo
 import com.youngsu.slimvideo.data.AppPrefs
 import com.youngsu.slimvideo.data.Session
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 
 /**
- * 압축 탭.
+ * 압축 탭 (v1.1.0).
  *
- * 상태는 [CompressManager] 하나만 본다 — 고르기 → 옵션 → 진행 → 결과.
+ * 고르기(한 개·여러 개) → 구간 자르기 → 옵션 → 진행(대기열) → 결과(전/후 비교).
+ * 상태는 [CompressManager] 하나만 본다.
  */
 class HomeScreen(host: MainActivity) : Screen(host) {
 
@@ -53,15 +53,29 @@ class HomeScreen(host: MainActivity) : Screen(host) {
     private var codec = prefs.defaultCodec
     private var targetMb = prefs.targetMegabytes
     private var hevcAvailable: Boolean? = null
-    private var loadingThumb = false
     private val thumbCache = HashMap<Uri, Bitmap?>()
     private var lastRenderedKey: String? = null
     private var attachTop = 0
 
-    // 진행률은 화면을 다시 만들지 않고 숫자만 바꾼다
-    private var percentLabel: TextView? = null
+    /** 구간 자르기 — 원본 시각(마이크로초), 둘 다 0 이면 전체 */
+    private var trimStartUs = 0L
+    private var trimEndUs = 0L
+    private var probing = false
+
+    // 진행 화면에서 숫자만 바꾸기 위한 참조
+    private var runningBuilt = false
+    private var overallLabel: TextView? = null
     private var stageLabel: TextView? = null
     private var progressBar: ProgressBar? = null
+    private var currentLabel: TextView? = null
+    private var queueRows: MutableList<Pair<TextView, TextView>> = mutableListOf()
+
+    // 구간 자르기 카드에서 숫자만 바꾸기 위한 참조
+    private var trimStartLabel: TextView? = null
+    private var trimEndLabel: TextView? = null
+    private var trimLengthLabel: TextView? = null
+    private var estimateLabel: TextView? = null
+    private var rangeSlider: RangeSlider? = null
 
     init {
         checkHevcSupport()
@@ -72,23 +86,36 @@ class HomeScreen(host: MainActivity) : Screen(host) {
 
     // ------------------------------------------------------------------ API
 
-    fun loadVideo(uri: Uri) {
-        // 이전 결과·오류 화면이 남아 있으면 지운다
+    fun loadVideo(uri: Uri) = loadVideos(listOf(uri))
+
+    /** 고른 영상(들)을 읽어 화면을 채운다 */
+    fun loadVideos(uris: List<Uri>, onLoaded: (() -> Unit)? = null) {
+        if (uris.isEmpty()) return
         CompressManager.reset()
-        Session.set(uri, null)
+        Session.clear()
+        trimStartUs = 0L
+        trimEndUs = 0L
+        probing = true
         lastRenderedKey = null
         render()
         io.execute {
-            val info = runCatching { MediaProbe.probe(host, uri) }.getOrNull()
+            val infos = ArrayList<VideoInfo>()
+            var failed = 0
+            for (uri in uris) {
+                val info = runCatching { MediaProbe.probe(host, uri) }.getOrNull()
+                if (info != null) infos.add(info) else failed++
+            }
             mainHandler.post {
-                if (info != null) {
-                    Session.set(uri, info)
-                    render()
-                } else {
-                    Session.clear()
+                probing = false
+                Session.setAll(infos)
+                if (infos.isEmpty()) {
                     host.toast(host.getString(R.string.error_unsupported))
-                    render()
+                } else if (failed > 0) {
+                    host.toast(host.getString(R.string.probe_partial, failed))
                 }
+                lastRenderedKey = null
+                render()
+                onLoaded?.invoke()
             }
         }
     }
@@ -99,9 +126,7 @@ class HomeScreen(host: MainActivity) : Screen(host) {
 
     /**
      * 상태바 높이가 바뀌면 **여백만** 고친다.
-     *
-     * 레이아웃 도중에 화면을 통째로 다시 만들면(removeAllViews + addView) 아직 측정되지 않은
-     * 뷰가 그대로 그려져 빈 화면이 된다. 그래서 인셋이 바뀔 때는 패딩만 갱신한다.
+     * 화면을 통째로 다시 만들면(removeAllViews + addView) 아직 측정되지 않은 뷰가 그려져 빈 화면이 된다.
      */
     override fun setSystemInsets(top: Int) {
         if (top == attachTop) return
@@ -114,25 +139,17 @@ class HomeScreen(host: MainActivity) : Screen(host) {
     // --------------------------------------------------------------- render
 
     private fun render() {
-        // 레이아웃이 진행 중이면 화면을 갈아엎지 않는다 — 아직 측정되지 않은 뷰가 그려져 빈 화면이 된다
         if (view.isInLayout) {
             view.post { render() }
             return
         }
         val state = CompressManager.state.value
 
-        val live = percentLabel
-        if (state is CompressManager.State.Running && live != null && view.childCount == 1) {
-            live.text = host.getString(R.string.progress_percent, state.progress)
-            progressBar?.progress = state.progress
-            stageLabel?.text = stageText(state.stage)
+        if (state is CompressManager.State.Running && runningBuilt) {
+            updateRunning(state)
             return
         }
-        if (state !is CompressManager.State.Running) {
-            percentLabel = null
-            stageLabel = null
-            progressBar = null
-        }
+        runningBuilt = false
 
         val key = stateKey(state)
         if (key == lastRenderedKey) return
@@ -142,7 +159,7 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         view.removeAllViews()
         val child: View = when (state) {
             is CompressManager.State.Running -> buildRunning(state)
-            is CompressManager.State.Success -> buildResult(state.result)
+            is CompressManager.State.Success -> buildResult(state)
             else -> buildIdle(state)
         }
         view.addView(
@@ -160,12 +177,14 @@ class HomeScreen(host: MainActivity) : Screen(host) {
     }
 
     private fun stateKey(state: CompressManager.State): String = when (state) {
-        is CompressManager.State.Running -> "run-${state.progress}-${state.stage}"
-        is CompressManager.State.Success -> "ok-${state.result.outputUri}"
+        is CompressManager.State.Running -> "run-${state.index}-${state.items.size}"
+        is CompressManager.State.Success ->
+            "ok-" + state.results.joinToString("|") { it.outputUri.toString() } + "-" + state.failed.size
         is CompressManager.State.Failure -> "fail-${state.error}-${state.detail}"
         CompressManager.State.Cancelled -> "cancel"
         CompressManager.State.Idle ->
-            "idle-${Session.uri}-${Session.info?.displayName}-$mode-$codec-$targetMb"
+            "idle-" + Session.infos.joinToString("|") { it.uri.toString() + it.sizeBytes } +
+                "-$mode-$codec-$targetMb-$trimStartUs-$trimEndUs-$probing"
     }
 
     // ---------------------------------------------------------------- idle
@@ -180,9 +199,9 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         col.addView(buildHeader())
         col.addView(Ui.spacing(host, 18f))
 
-        (state as? CompressManager.State.Failure)?.let {
-            col.addView(buildBanner(errorText(it.error), error = true))
-            val detail = it.detail?.takeIf { text -> text.isNotBlank() }
+        if (state is CompressManager.State.Failure) {
+            col.addView(buildBanner(errorText(state.error), error = true))
+            val detail = state.detail?.takeIf { text -> text.isNotBlank() }
             if (detail != null) {
                 col.addView(
                     Ui.text(
@@ -203,8 +222,19 @@ class HomeScreen(host: MainActivity) : Screen(host) {
             col.addView(Ui.spacing(host, 14f))
         }
 
-        col.addView(buildVideoCard())
-        col.addView(Ui.spacing(host, 22f))
+        val infos = Session.infos
+        when {
+            probing -> col.addView(buildBanner(host.getString(R.string.probe_reading), error = false))
+            infos.isEmpty() -> col.addView(buildPickCard())
+            infos.size == 1 -> col.addView(buildSingleVideoCard(infos.first()))
+            else -> col.addView(buildQueueCard(infos))
+        }
+        col.addView(Ui.spacing(host, 18f))
+
+        if (infos.size == 1 && infos.first().durationUs > 1_000_000L) {
+            col.addView(buildTrimCard(infos.first()))
+            col.addView(Ui.spacing(host, 20f))
+        }
 
         col.addView(Ui.sectionTitle(host, host.getString(R.string.section_mode)))
         col.addView(Ui.spacing(host, 10f))
@@ -271,33 +301,34 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         }
     }
 
-    private fun buildVideoCard(): View {
-        val info = Session.info
-        if (info == null) {
-            val card = Ui.row(host).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(dp2(16f), dp2(18f), dp2(16f), dp2(18f))
-                background = Ui.rounded(host, host.getColor(R.color.surface_alt), 22f, host.getColor(R.color.outline))
-            }
-            val circle = Ui.circle(host, 48f, host.getColor(R.color.accent_dim))
-            circle.addView(Ui.icon(host, R.drawable.ic_video, 24f, host.getColor(R.color.accent)).apply {
-                layoutParams = FrameLayout.LayoutParams(dp2(24f), dp2(24f), Gravity.CENTER)
-            })
-            card.addView(circle)
-            val texts = Ui.column(host).apply {
-                addView(Ui.text(host, host.getString(R.string.pick_video), 16f, host.getColor(R.color.text_primary), bold = true))
-                addView(Ui.text(host, host.getString(R.string.pick_hint), 11.5f, host.getColor(R.color.text_tertiary)).apply {
-                    setPadding(0, dp2(4f), 0, 0)
-                })
-            }
-            card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                leftMargin = dp2(14f)
-            })
-            card.addView(Ui.icon(host, R.drawable.ic_arrow_down, 18f, host.getColor(R.color.text_tertiary)))
-            Ui.clickable(card) { host.pickVideo() }
-            return card
+    private fun buildPickCard(): View {
+        val card = Ui.row(host).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp2(16f), dp2(18f), dp2(16f), dp2(18f))
+            background = Ui.rounded(host, host.getColor(R.color.surface_alt), 22f, host.getColor(R.color.outline))
         }
+        val circle = Ui.circle(host, 48f, host.getColor(R.color.accent_dim))
+        circle.addView(Ui.icon(host, R.drawable.ic_video, 24f, host.getColor(R.color.accent)).apply {
+            layoutParams = FrameLayout.LayoutParams(dp2(24f), dp2(24f), Gravity.CENTER)
+        })
+        card.addView(circle)
+        val texts = Ui.column(host).apply {
+            addView(Ui.text(host, host.getString(R.string.pick_video), 16f, host.getColor(R.color.text_primary), bold = true))
+            addView(Ui.text(host, host.getString(R.string.pick_hint), 11.5f, host.getColor(R.color.text_tertiary)).apply {
+                setPadding(0, dp2(4f), 0, 0)
+            })
+        }
+        card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = dp2(14f)
+        })
+        card.addView(Ui.icon(host, R.drawable.ic_arrow_down, 18f, host.getColor(R.color.text_tertiary)).apply {
+            rotation = -90f
+        })
+        Ui.clickable(card) { host.pickVideos() }
+        return card
+    }
 
+    private fun buildSingleVideoCard(info: VideoInfo): View {
         val card = Ui.row(host).apply {
             setPadding(dp2(12f), dp2(12f), dp2(12f), dp2(12f))
             background = Ui.rounded(host, host.getColor(R.color.surface_alt), 22f, host.getColor(R.color.outline))
@@ -322,7 +353,8 @@ class HomeScreen(host: MainActivity) : Screen(host) {
             addView(
                 Ui.text(
                     host,
-                    CompressMath.formatBytes(info.sizeBytes) + if (info.hasAudio) " · ${info.audioCodecLabel}" else " · " + host.getString(R.string.info_audio_none),
+                    CompressMath.formatBytes(info.sizeBytes) +
+                        if (info.hasAudio) " · ${info.audioCodecLabel}" else " · " + host.getString(R.string.info_audio_none),
                     11.5f,
                     host.getColor(R.color.text_tertiary)
                 ).apply { setPadding(0, dp2(2f), 0, 0) }
@@ -335,35 +367,151 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         val change = Ui.text(host, host.getString(R.string.pick_change), 11.5f, host.getColor(R.color.accent), bold = true).apply {
             setPadding(dp2(10f), dp2(8f), dp2(4f), dp2(8f))
         }
-        Ui.clickable(change) { host.pickVideo() }
+        Ui.clickable(change) { host.pickVideos() }
         card.addView(change)
         return card
     }
 
-    private fun loadThumbnail(uri: Uri, target: ImageView) {
-        if (thumbCache.containsKey(uri)) {
-            thumbCache[uri]?.let { target.setImageBitmap(it) }
-            return
+    /** 여러 영상 대기열 카드 — 고른 영상 목록과 총 용량 */
+    private fun buildQueueCard(infos: List<VideoInfo>): View {
+        val card = Ui.column(host).apply {
+            setPadding(dp2(14f), dp2(13f), dp2(14f), dp2(12f))
+            background = Ui.rounded(host, host.getColor(R.color.surface_alt), 22f, host.getColor(R.color.outline), ripple = false)
         }
-        if (loadingThumb) return
-        loadingThumb = true
-        io.execute {
-            val retriever = MediaMetadataRetriever()
-            val bitmap: Bitmap? = try {
-                retriever.setDataSource(host, uri)
-                retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-            } catch (t: Throwable) {
-                null
-            } finally {
-                runCatching { retriever.release() }
+        val totalBytes = infos.sumOf { it.sizeBytes }
+        val head = Ui.row(host)
+        head.addView(
+            Ui.text(host, host.getString(R.string.queue_total, infos.size, CompressMath.formatBytes(totalBytes)),
+                13.5f, host.getColor(R.color.text_primary), bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        val change = Ui.text(host, host.getString(R.string.pick_change), 11.5f, host.getColor(R.color.accent), bold = true)
+        Ui.clickable(change) { host.pickVideos() }
+        head.addView(change)
+        card.addView(head)
+        card.addView(Ui.spacing(host, 10f))
+
+        infos.take(20).forEach { info ->
+            val row = Ui.row(host).apply { setPadding(0, dp2(5f), 0, dp2(5f)) }
+            val thumb = Ui.roundedImage(host, 10f)
+            row.addView(thumb, LinearLayout.LayoutParams(dp2(44f), dp2(44f)))
+            loadThumbnail(info.uri, thumb)
+            val texts = Ui.column(host).apply {
+                addView(Ui.text(host, info.displayName, 12f, host.getColor(R.color.text_primary), bold = true, maxLines = 1))
+                addView(
+                    Ui.text(host, CompressMath.formatBytes(info.sizeBytes) + " · " +
+                        CompressMath.formatDuration(info.durationUs), 10.5f, host.getColor(R.color.text_tertiary)).apply {
+                        setPadding(0, dp2(2f), 0, 0)
+                    }
+                )
             }
-            mainHandler.post {
-                loadingThumb = false
-                thumbCache[uri] = bitmap
-                if (bitmap != null) target.setImageBitmap(bitmap)
-            }
+            row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                leftMargin = dp2(10f)
+            })
+            card.addView(row)
         }
+        if (infos.size > 20) {
+            card.addView(
+                Ui.text(host, host.getString(R.string.queue_more, infos.size - 20), 10.5f, host.getColor(R.color.text_tertiary)).apply {
+                    setPadding(0, dp2(6f), 0, 0)
+                }
+            )
+        }
+        return card
     }
+
+    // ------------------------------------------------------------- trim
+
+    private fun buildTrimCard(info: VideoInfo): View {
+        val durationSec = (info.durationUs / 1_000_000.0).toFloat().coerceAtLeast(1f)
+        val card = Ui.column(host).apply {
+            setPadding(dp2(14f), dp2(13f), dp2(14f), dp2(8f))
+            background = Ui.rounded(host, host.getColor(R.color.surface_alt), 20f, host.getColor(R.color.outline), ripple = false)
+        }
+        val head = Ui.row(host)
+        head.addView(
+            Ui.text(host, host.getString(R.string.section_trim), 13f, host.getColor(R.color.text_primary), bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        val reset = Ui.pill(
+            host,
+            host.getString(R.string.trim_full),
+            host.getColor(R.color.surface_high),
+            host.getColor(R.color.text_secondary),
+            10f
+        )
+        Ui.clickable(reset) {
+            trimStartUs = 0L
+            trimEndUs = 0L
+            rangeSlider?.let {
+                it.values = listOf(0f, durationSec)
+            }
+            updateTrimLabels(info)
+            refreshEstimate()
+        }
+        head.addView(reset)
+        card.addView(head)
+        card.addView(
+            Ui.text(host, host.getString(R.string.trim_hint), 10.5f, host.getColor(R.color.text_tertiary)).apply {
+                setPadding(0, dp2(5f), 0, 0)
+            }
+        )
+        card.addView(Ui.spacing(host, 8f))
+
+        val times = Ui.row(host)
+        val startLabel = Ui.text(host, "", 12f, host.getColor(R.color.accent), bold = true)
+        val endLabel = Ui.text(host, "", 12f, host.getColor(R.color.accent), bold = true).apply {
+            gravity = Gravity.END
+        }
+        times.addView(startLabel, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        times.addView(endLabel, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(times)
+        trimStartLabel = startLabel
+        trimEndLabel = endLabel
+
+        val slider = RangeSlider(host).apply {
+            valueFrom = 0f
+            valueTo = durationSec
+            values = listOf(
+                if (trimStartUs > 0) (trimStartUs / 1_000_000.0).toFloat() else 0f,
+                if (trimEndUs > 0) (trimEndUs / 1_000_000.0).toFloat() else durationSec
+            )
+            addOnChangeListener { _, _, fromUser ->
+                if (!fromUser) return@addOnChangeListener
+                val current = this@apply.values
+                val start = current.firstOrNull() ?: 0f
+                val end = current.lastOrNull() ?: durationSec
+                if (end - start < 0.5f) return@addOnChangeListener
+                trimStartUs = if (start < 0.1f) 0L else (start * 1_000_000L).toLong()
+                trimEndUs = if (end > durationSec - 0.1f) 0L else (end * 1_000_000L).toLong()
+                updateTrimLabels(info)
+                refreshEstimate()
+                lastRenderedKey = null
+            }
+        }
+        rangeSlider = slider
+        card.addView(slider, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp2(40f)))
+
+        val lengthLabel = Ui.text(host, "", 11f, host.getColor(R.color.text_secondary)).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp2(6f))
+        }
+        trimLengthLabel = lengthLabel
+        card.addView(lengthLabel)
+        updateTrimLabels(info)
+        return card
+    }
+
+    private fun updateTrimLabels(info: VideoInfo) {
+        val startUs = if (trimStartUs > 0L) trimStartUs else 0L
+        val endUs = if (trimEndUs > 0L) trimEndUs else info.durationUs
+        trimStartLabel?.text = CompressMath.formatDuration(startUs)
+        trimEndLabel?.text = CompressMath.formatDuration(endUs)
+        val length = (endUs - startUs).coerceAtLeast(0L)
+        trimLengthLabel?.text = host.getString(R.string.trim_selected, CompressMath.formatDuration(length))
+    }
+
+    // ------------------------------------------------------------- options
 
     private fun buildModeCard(option: ModeOption): View {
         val selected = option.mode == mode
@@ -517,46 +665,57 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         return row
     }
 
-    private fun currentPlan(): CompressMath.Plan? {
-        val info = Session.info ?: return null
-        val effectiveCodec = if (codec == CompressMath.CODEC_HEVC && hevcAvailable == false) {
-            CompressMath.CODEC_H264
-        } else {
-            codec
+    private fun effectiveCodec(): Int =
+        if (codec == CompressMath.CODEC_HEVC && hevcAvailable == false) CompressMath.CODEC_H264 else codec
+
+    /** 지금 고른 영상(들)의 계획 */
+    private fun currentPlans(): List<CompressMath.Plan> {
+        val infos = Session.infos
+        if (infos.isEmpty()) return emptyList()
+        val codecNow = effectiveCodec()
+        return infos.map { info ->
+            val duration = if (infos.size == 1) {
+                CompressMath.effectiveDuration(info.durationUs, trimStartUs, trimEndUs)
+            } else {
+                info.durationUs
+            }
+            CompressManager.plan(info, mode, codecNow, targetMb.toLong() * 1024 * 1024, duration)
         }
-        return CompressManager.plan(info, mode, effectiveCodec, targetMb.toLong() * 1024 * 1024)
     }
 
     private fun buildEstimate(): View {
-        val plan = currentPlan()
         val card = Ui.column(host).apply {
             setPadding(dp2(14f), dp2(12f), dp2(14f), dp2(12f))
             background = Ui.rounded(host, host.getColor(R.color.surface), 16f, host.getColor(R.color.outline_soft), ripple = false)
         }
-        if (plan == null) {
+        val plans = currentPlans()
+        if (plans.isEmpty()) {
             card.addView(Ui.text(host, host.getString(R.string.est_background), 11.5f, host.getColor(R.color.text_tertiary)))
             return card
         }
         val row = Ui.row(host)
-        row.addView(
-            Ui.text(
-                host,
-                host.getString(
-                    R.string.est_output,
-                    CompressMath.formatBytes(plan.estimatedBytes),
-                    plan.estimatedReductionPercent.toInt()
-                ),
-                13f,
-                host.getColor(R.color.text_primary),
-                bold = true
-            ),
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        val estimated = plans.sumOf { it.estimatedBytes }
+        val source = Session.infos.sumOf { it.sizeBytes }
+        val reduction = CompressMath.reductionPercent(source, estimated).toInt()
+        val label = Ui.text(
+            host,
+            host.getString(R.string.est_output, CompressMath.formatBytes(estimated), reduction),
+            13f,
+            host.getColor(R.color.text_primary),
+            bold = true
         )
+        estimateLabel = label
+        row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val first = plans.first()
         row.addView(
             Ui.pill(
                 host,
-                "${plan.displayWidth}×${plan.displayHeight} · " +
-                    if (plan.codec == CompressMath.CODEC_HEVC) "H.265" else "H.264",
+                if (Session.isMultiple) {
+                    host.getString(R.string.queue_count, Session.infos.size)
+                } else {
+                    "${first.displayWidth}×${first.displayHeight} · " +
+                        if (first.codec == CompressMath.CODEC_HEVC) "H.265" else "H.264"
+                },
                 host.getColor(R.color.surface_high),
                 host.getColor(R.color.text_secondary),
                 10f
@@ -566,164 +725,198 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         return card
     }
 
+    private fun refreshEstimate() {
+        val plans = currentPlans()
+        if (plans.isEmpty()) return
+        val estimated = plans.sumOf { it.estimatedBytes }
+        val source = Session.infos.sumOf { it.sizeBytes }
+        val reduction = CompressMath.reductionPercent(source, estimated).toInt()
+        estimateLabel?.text = host.getString(R.string.est_output, CompressMath.formatBytes(estimated), reduction)
+    }
+
     private fun buildStartButton(): View {
-        val ready = Session.info != null
-        val button = Ui.button(
-            host,
-            if (ready) host.getString(R.string.start_compress) else host.getString(R.string.pick_video),
-            primary = true,
-            iconRes = R.drawable.ic_bolt
-        ) {
-            val info = Session.info
-            val uri = Session.uri
-            if (info == null || uri == null) {
-                host.pickVideo()
+        val ready = Session.infos.isNotEmpty() && !probing
+        val label = when {
+            !ready -> if (probing) host.getString(R.string.probe_reading) else host.getString(R.string.pick_video)
+            Session.isMultiple -> host.getString(R.string.start_compress_many, Session.infos.size)
+            else -> host.getString(R.string.start_compress)
+        }
+        val button = Ui.button(host, label, primary = true, iconRes = R.drawable.ic_bolt) {
+            val infos = Session.infos
+            if (infos.isEmpty()) {
+                host.pickVideos()
                 return@button
             }
-            val effectiveCodec = if (codec == CompressMath.CODEC_HEVC && hevcAvailable == false) {
-                CompressMath.CODEC_H264
-            } else {
-                codec
-            }
-            host.beginCompression(
+            val codecNow = effectiveCodec()
+            val requests = infos.map { info ->
                 CompressRequest(
-                    uri = uri,
+                    uri = info.uri,
                     info = info,
                     mode = mode,
-                    codec = effectiveCodec,
-                    targetBytes = targetMb.toLong() * 1024 * 1024
+                    codec = codecNow,
+                    targetBytes = targetMb.toLong() * 1024 * 1024,
+                    trimStartUs = if (infos.size == 1) trimStartUs else 0L,
+                    trimEndUs = if (infos.size == 1) trimEndUs else 0L
                 )
-            )
+            }
+            host.beginCompression(requests)
         }
-        if (!ready) {
-            button.alpha = 0.85f
-        }
+        if (!ready) button.alpha = 0.85f
         return button
     }
 
     // ------------------------------------------------------------- running
 
     private fun buildRunning(state: CompressManager.State.Running): View {
-        val col = Ui.column(host).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp2(28f), attachTop + dp2(10f), dp2(28f), dp2(28f))
-        }
+        runningBuilt = true
+        queueRows = mutableListOf()
 
-        val circle = Ui.circle(host, 190f, host.getColor(R.color.surface_alt), host.getColor(R.color.outline))
+        val scroll = ScrollView(host).apply { isFillViewport = true }
+        val col = Ui.column(host).apply {
+            setPadding(dp2(22f), attachTop + dp2(10f), dp2(22f), dp2(24f))
+        }
+        scroll.addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        val circle = Ui.circle(host, 176f, host.getColor(R.color.surface_alt), host.getColor(R.color.outline))
         val progress = ProgressBar(host, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
-            this.progress = state.progress
+            this.progress = state.overall
             progressDrawable = host.getDrawable(R.drawable.progress_compress)
-            layoutParams = FrameLayout.LayoutParams(dp2(140f), dp2(10f), Gravity.CENTER)
         }
         val percent = Ui.text(
             host,
-            host.getString(R.string.progress_percent, state.progress),
-            44f,
+            host.getString(R.string.progress_percent, state.overall),
+            42f,
             host.getColor(R.color.text_primary),
             bold = true
         ).apply { gravity = Gravity.CENTER }
-        val stageLabel = Ui.text(
-            host,
-            stageText(state.stage),
-            12f,
-            host.getColor(R.color.text_secondary)
-        ).apply { gravity = Gravity.CENTER }
-        percentLabel = percent
-        this.stageLabel = stageLabel
+        val stage = Ui.text(host, stageText(state.stage), 11.5f, host.getColor(R.color.text_secondary)).apply {
+            gravity = Gravity.CENTER
+        }
+        overallLabel = percent
+        stageLabel = stage
         progressBar = progress
 
         circle.addView(percent, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { gravity = Gravity.CENTER; topMargin = dp2(-14f) })
-        circle.addView(stageLabel, FrameLayout.LayoutParams(
+        ).apply { gravity = Gravity.CENTER; topMargin = dp2(-12f) })
+        circle.addView(stage, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { gravity = Gravity.CENTER; topMargin = dp2(46f) })
-        circle.addView(progress, FrameLayout.LayoutParams(dp2(140f), dp2(10f), Gravity.CENTER).apply {
-            topMargin = dp2(76f)
+        ).apply { gravity = Gravity.CENTER; topMargin = dp2(44f) })
+        circle.addView(progress, FrameLayout.LayoutParams(dp2(132f), dp2(9f), Gravity.CENTER).apply {
+            topMargin = dp2(72f)
         })
-        col.addView(circle)
-        col.addView(Ui.spacing(host, 26f))
-        col.addView(
-            Ui.text(host, host.getString(R.string.compressing), 18f, host.getColor(R.color.text_primary), bold = true)
-                .apply { gravity = Gravity.CENTER }
-        )
-        col.addView(
-            Ui.text(host, state.info.displayName, 12.5f, host.getColor(R.color.text_secondary), maxLines = 2)
-                .apply {
-                    gravity = Gravity.CENTER
-                    setPadding(0, dp2(6f), 0, 0)
-                }
-        )
-        col.addView(Ui.spacing(host, 10f))
-        col.addView(
-            Ui.text(host, host.getString(R.string.compressing_hint), 11.5f, host.getColor(R.color.text_tertiary))
-                .apply {
-                    gravity = Gravity.CENTER
-                    setLineSpacing(dp2(2f).toFloat(), 1f)
-                }
-        )
-        col.addView(Ui.spacing(host, 26f))
-        val cancel = Ui.button(host, host.getString(R.string.cancel), primary = false) {
-            host.cancelCompression()
+        col.addView(circle, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        col.addView(Ui.spacing(host, 18f))
+
+        val title = if (state.total > 1) {
+            host.getString(R.string.batch_running_title, state.index + 1, state.total)
+        } else {
+            host.getString(R.string.compressing)
         }
-        col.addView(cancel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        return col
+        col.addView(Ui.text(host, title, 17f, host.getColor(R.color.text_primary), bold = true).apply {
+            gravity = Gravity.CENTER
+        })
+        val current = Ui.text(host, state.current?.info?.displayName.orEmpty(), 12.5f, host.getColor(R.color.text_secondary), maxLines = 2).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp2(6f), 0, 0)
+        }
+        currentLabel = current
+        col.addView(current)
+
+        col.addView(Ui.spacing(host, 14f))
+        col.addView(
+            Ui.text(host, host.getString(R.string.compressing_hint), 11f, host.getColor(R.color.text_tertiary)).apply {
+                gravity = Gravity.CENTER
+                setLineSpacing(dp2(2f).toFloat(), 1f)
+            }
+        )
+
+        if (state.total > 1) {
+            col.addView(Ui.spacing(host, 18f))
+            val listCard = Ui.column(host).apply {
+                setPadding(dp2(12f), dp2(10f), dp2(12f), dp2(10f))
+                background = Ui.rounded(host, host.getColor(R.color.surface), 18f, host.getColor(R.color.outline_soft), ripple = false)
+            }
+            state.items.forEach { item ->
+                listCard.addView(buildRunningRow(item))
+            }
+            col.addView(listCard)
+        }
+
+        col.addView(Ui.spacing(host, 20f))
+        col.addView(
+            Ui.button(host, host.getString(R.string.cancel), primary = false) { host.cancelCompression() },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        return scroll
+    }
+
+    private fun buildRunningRow(item: CompressManager.QueueItem): View {
+        val row = Ui.row(host).apply { setPadding(0, dp2(6f), 0, dp2(6f)) }
+        val name = Ui.text(host, item.info.displayName, 12f, host.getColor(R.color.text_primary), maxLines = 1)
+        val status = Ui.text(host, itemStatusText(item), 11f, statusColor(item), bold = true)
+        row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(status)
+        queueRows.add(name to status)
+        return row
+    }
+
+    private fun itemStatusText(item: CompressManager.QueueItem): String = when (item.status) {
+        CompressManager.ItemStatus.WAITING -> host.getString(R.string.queue_waiting)
+        CompressManager.ItemStatus.RUNNING -> host.getString(R.string.progress_percent, item.progress)
+        CompressManager.ItemStatus.DONE -> host.getString(R.string.queue_done)
+        CompressManager.ItemStatus.FAILED -> host.getString(R.string.queue_failed)
+    }
+
+    private fun statusColor(item: CompressManager.QueueItem): Int = when (item.status) {
+        CompressManager.ItemStatus.DONE -> host.getColor(R.color.emerald)
+        CompressManager.ItemStatus.FAILED -> host.getColor(R.color.danger)
+        CompressManager.ItemStatus.RUNNING -> host.getColor(R.color.accent)
+        CompressManager.ItemStatus.WAITING -> host.getColor(R.color.text_tertiary)
+    }
+
+    private fun updateRunning(state: CompressManager.State.Running) {
+        if (queueRows.size != state.items.size) {
+            runningBuilt = false
+            lastRenderedKey = null
+            render()
+            return
+        }
+        overallLabel?.text = host.getString(R.string.progress_percent, state.overall)
+        stageLabel?.text = stageText(state.stage)
+        progressBar?.progress = state.overall
+        currentLabel?.text = state.current?.info?.displayName.orEmpty()
+        state.items.forEachIndexed { index, item ->
+            val pair = queueRows.getOrNull(index) ?: return@forEachIndexed
+            pair.second.text = itemStatusText(item)
+            pair.second.setTextColor(statusColor(item))
+        }
     }
 
     // -------------------------------------------------------------- result
 
-    private fun buildResult(result: CompressResult): View {
+    private fun buildResult(state: CompressManager.State.Success): View {
+        return if (state.results.size == 1) {
+            buildSingleResult(state.results.first())
+        } else {
+            buildBatchResult(state)
+        }
+    }
+
+    private fun buildSingleResult(result: CompressResult): View {
         val scroll = ScrollView(host).apply { isFillViewport = true }
         val col = Ui.column(host).apply {
             setPadding(dp2(20f), attachTop + dp2(10f), dp2(20f), dp2(28f))
         }
         scroll.addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        val headRow = Ui.row(host)
-        val check = Ui.circle(host, 34f, host.getColor(R.color.emerald_dim))
-        check.addView(Ui.icon(host, R.drawable.ic_check, 18f, host.getColor(R.color.emerald)).apply {
-            layoutParams = FrameLayout.LayoutParams(dp2(18f), dp2(18f), Gravity.CENTER)
-        })
-        headRow.addView(check)
-        headRow.addView(
-            Ui.text(host, host.getString(R.string.done_title), 21f, host.getColor(R.color.text_primary), bold = true).apply {
-                setPadding(dp2(10f), 0, 0, 0)
-            }
-        )
-        col.addView(headRow)
-        col.addView(
-            Ui.text(host, host.getString(R.string.done_saved), 12f, host.getColor(R.color.text_secondary)).apply {
-                setPadding(0, dp2(6f), 0, 0)
-            }
-        )
-        col.addView(Ui.spacing(host, 18f))
+        col.addView(buildDoneHeader(host.getString(R.string.done_title)))
+        col.addView(Ui.spacing(host, 16f))
 
-        // 전/후 비교
-        val compare = Ui.row(host).apply {
-            setPadding(dp2(16f), dp2(16f), dp2(16f), dp2(16f))
-            background = Ui.rounded(host, host.getColor(R.color.surface_alt), 22f, host.getColor(R.color.outline), ripple = false)
-        }
-        val before = Ui.column(host).apply {
-            addView(Ui.text(host, host.getString(R.string.before), 11f, host.getColor(R.color.text_tertiary), bold = true))
-            addView(Ui.text(host, CompressMath.formatBytes(result.sourceBytes), 17f, host.getColor(R.color.text_secondary), bold = true).apply {
-                setPadding(0, dp2(6f), 0, 0)
-            })
-        }
-        val after = Ui.column(host).apply {
-            addView(Ui.text(host, host.getString(R.string.after), 11f, host.getColor(R.color.emerald), bold = true))
-            addView(Ui.text(host, CompressMath.formatBytes(result.outputBytes), 24f, host.getColor(R.color.text_primary), bold = true).apply {
-                setPadding(0, dp2(2f), 0, 0)
-            })
-        }
-        compare.addView(before, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        compare.addView(Ui.icon(host, R.drawable.ic_arrow_down, 20f, host.getColor(R.color.text_tertiary)).apply {
-            rotation = -90f
-        }, LinearLayout.LayoutParams(dp2(24f), dp2(24f)))
-        compare.addView(after, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-            gravity = Gravity.END
-        })
-        col.addView(compare)
+        col.addView(buildSizeCompare(result))
         col.addView(Ui.spacing(host, 10f))
 
         val pillRow = Ui.row(host)
@@ -750,34 +943,30 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         )
         col.addView(pillRow)
 
-        col.addView(Ui.spacing(host, 18f))
-
-        // 미리보기 카드
-        val preview = FrameLayout(host).apply {
-            background = Ui.rounded(host, host.getColor(R.color.surface), 20f, host.getColor(R.color.outline))
+        // 전/후 같은 시점 비교
+        val sourceUri = result.sourceUri
+        if (sourceUri != null) {
+            col.addView(Ui.spacing(host, 14f))
+            val panel = ComparePanel(
+                host = host,
+                sourceUri = sourceUri,
+                outputUri = result.outputUri,
+                sourceBytes = result.sourceBytes,
+                outputBytes = result.outputBytes,
+                sourceDurationUs = result.sourceDurationUs,
+                outputDurationUs = result.durationUs,
+                trimStartUs = result.trimStartUs,
+                trimEndUs = result.trimEndUs
+            )
+            col.addView(panel.build())
         }
-        val thumb = Ui.roundedImage(host, 20f)
-        preview.addView(thumb, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp2(180f)))
-        loadThumbnail(result.outputUri, thumb)
-        val playBadge = FrameLayout(host).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0xE67C5CFF.toInt())
-            }
-            layoutParams = FrameLayout.LayoutParams(dp2(58f), dp2(58f), Gravity.CENTER)
-        }
-        playBadge.addView(Ui.icon(host, R.drawable.ic_play, 24f, host.getColor(R.color.on_accent)).apply {
-            layoutParams = FrameLayout.LayoutParams(dp2(24f), dp2(24f), Gravity.CENTER)
-        })
-        preview.addView(playBadge)
-        Ui.clickable(preview) { host.playVideo(result.outputUri) }
-        col.addView(preview)
 
-        col.addView(Ui.spacing(host, 10f))
+        col.addView(Ui.spacing(host, 14f))
         col.addView(
             Ui.text(
                 host,
-                "${result.resolutionLabel} · ${result.codecLabel} · ${CompressMath.formatDuration(result.durationUs)}",
+                "${result.resolutionLabel} · ${result.codecLabel} · ${CompressMath.formatDuration(result.durationUs)}" +
+                    if (result.isTrimmed) " · " + host.getString(R.string.trim_badge) else "",
                 12f,
                 host.getColor(R.color.text_secondary)
             )
@@ -787,7 +976,7 @@ class HomeScreen(host: MainActivity) : Screen(host) {
             col.addView(buildBanner(host.getString(R.string.audio_dropped), error = false))
         }
 
-        col.addView(Ui.spacing(host, 18f))
+        col.addView(Ui.spacing(host, 16f))
         val actions = Ui.row(host)
         val share = Ui.button(host, host.getString(R.string.share), primary = false, iconRes = R.drawable.ic_share) {
             host.shareVideo(result.outputUri)
@@ -804,17 +993,237 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         col.addView(Ui.spacing(host, 10f))
         col.addView(
             Ui.button(host, host.getString(R.string.compress_another), primary = true) {
-                Session.clear()
-                CompressManager.reset()
-                lastRenderedKey = null
-                host.pickVideo()
+                startOver()
             },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+
+        if (sourceUri != null) {
+            col.addView(Ui.spacing(host, 8f))
+            val delete = Ui.text(
+                host, host.getString(R.string.delete_original_one), 11.5f, host.getColor(R.color.text_tertiary)
+            ).apply { gravity = Gravity.CENTER }
+            Ui.clickable(delete) { host.confirmDeleteOriginals(listOf(sourceUri)) }
+            col.addView(delete)
+        }
+        return scroll
+    }
+
+    private fun buildBatchResult(state: CompressManager.State.Success): View {
+        val scroll = ScrollView(host).apply { isFillViewport = true }
+        val col = Ui.column(host).apply {
+            setPadding(dp2(20f), attachTop + dp2(10f), dp2(20f), dp2(28f))
+        }
+        scroll.addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        col.addView(buildDoneHeader(host.getString(R.string.batch_done_title)))
+        val sourceBytes = state.results.sumOf { it.sourceBytes }
+        val outputBytes = state.results.sumOf { it.outputBytes }
+        val saved = (sourceBytes - outputBytes).coerceAtLeast(0L)
+        col.addView(
+            Ui.text(
+                host,
+                host.getString(R.string.batch_summary, state.results.size, CompressMath.formatBytes(saved)),
+                12.5f,
+                host.getColor(R.color.text_secondary)
+            ).apply { setPadding(0, dp2(6f), 0, 0) }
+        )
+        col.addView(Ui.spacing(host, 14f))
+
+        col.addView(buildSizeCompare(state.results.first(), sourceBytes, outputBytes))
+        col.addView(Ui.spacing(host, 14f))
+
+        state.results.forEach { result ->
+            col.addView(buildBatchRow(result))
+            col.addView(Ui.spacing(host, 8f))
+        }
+
+        if (state.failed.isNotEmpty()) {
+            col.addView(Ui.spacing(host, 6f))
+            col.addView(
+                buildBanner(host.getString(R.string.batch_failed_note, state.failed.size), error = true)
+            )
+            state.failed.take(3).forEach { failure ->
+                col.addView(
+                    Ui.text(host, "· ${failure.name}", 10.5f, host.getColor(R.color.text_tertiary)).apply {
+                        setPadding(dp2(4f), dp2(4f), 0, 0)
+                    }
+                )
+            }
+        }
+
+        col.addView(Ui.spacing(host, 16f))
+        val uris = state.results.mapNotNull { it.sourceUri }.distinct()
+        if (uris.isNotEmpty()) {
+            val delete = Ui.button(
+                host,
+                host.getString(R.string.delete_originals),
+                primary = false,
+                iconRes = R.drawable.ic_trash
+            ) { host.confirmDeleteOriginals(uris) }
+            col.addView(delete, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            col.addView(
+                Ui.text(host, host.getString(R.string.delete_originals_hint), 10.5f, host.getColor(R.color.text_tertiary)).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(0, dp2(6f), 0, 0)
+                }
+            )
+            col.addView(Ui.spacing(host, 10f))
+        }
+
+        col.addView(
+            Ui.button(host, host.getString(R.string.compress_another), primary = true) { startOver() },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
         return scroll
     }
 
+    private fun buildDoneHeader(title: String): View {
+        val headRow = Ui.row(host)
+        val check = Ui.circle(host, 34f, host.getColor(R.color.emerald_dim))
+        check.addView(Ui.icon(host, R.drawable.ic_check, 18f, host.getColor(R.color.emerald)).apply {
+            layoutParams = FrameLayout.LayoutParams(dp2(18f), dp2(18f), Gravity.CENTER)
+        })
+        headRow.addView(check)
+        headRow.addView(
+            Ui.text(host, title, 21f, host.getColor(R.color.text_primary), bold = true).apply {
+                setPadding(dp2(10f), 0, 0, 0)
+            }
+        )
+        return headRow
+    }
+
+    private fun buildSizeCompare(
+        result: CompressResult,
+        beforeBytes: Long = result.sourceBytes,
+        afterBytes: Long = result.outputBytes
+    ): View {
+        val compare = Ui.row(host).apply {
+            setPadding(dp2(16f), dp2(16f), dp2(16f), dp2(16f))
+            background = Ui.rounded(host, host.getColor(R.color.surface_alt), 22f, host.getColor(R.color.outline), ripple = false)
+        }
+        val before = Ui.column(host).apply {
+            addView(Ui.text(host, host.getString(R.string.before), 11f, host.getColor(R.color.text_tertiary), bold = true))
+            addView(Ui.text(host, CompressMath.formatBytes(beforeBytes), 17f, host.getColor(R.color.text_secondary), bold = true).apply {
+                setPadding(0, dp2(6f), 0, 0)
+            })
+        }
+        val after = Ui.column(host).apply {
+            addView(Ui.text(host, host.getString(R.string.after), 11f, host.getColor(R.color.emerald), bold = true))
+            addView(Ui.text(host, CompressMath.formatBytes(afterBytes), 24f, host.getColor(R.color.text_primary), bold = true).apply {
+                setPadding(0, dp2(2f), 0, 0)
+            })
+        }
+        compare.addView(before, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        compare.addView(Ui.icon(host, R.drawable.ic_arrow_down, 20f, host.getColor(R.color.text_tertiary)).apply {
+            rotation = -90f
+        }, LinearLayout.LayoutParams(dp2(24f), dp2(24f)))
+        compare.addView(after, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            gravity = Gravity.END
+        })
+        return compare
+    }
+
+    private fun buildBatchRow(result: CompressResult): View {
+        val card = Ui.column(host).apply {
+            setPadding(dp2(12f), dp2(10f), dp2(10f), dp2(10f))
+            background = Ui.rounded(host, host.getColor(R.color.surface_alt), 16f, host.getColor(R.color.outline), ripple = false)
+        }
+        val top = Ui.row(host)
+        val thumb = Ui.roundedImage(host, 12f)
+        top.addView(thumb, LinearLayout.LayoutParams(dp2(56f), dp2(56f)))
+        loadThumbnail(result.outputUri, thumb)
+        val texts = Ui.column(host).apply {
+            addView(Ui.text(host, result.displayName, 12f, host.getColor(R.color.text_primary), bold = true, maxLines = 1))
+            addView(
+                Ui.text(
+                    host,
+                    CompressMath.formatBytes(result.sourceBytes) + " → " + CompressMath.formatBytes(result.outputBytes) +
+                        " · " + host.getString(R.string.reduction_percent, result.reductionPercent.toInt()),
+                    10.5f,
+                    host.getColor(R.color.emerald)
+                ).apply { setPadding(0, dp2(3f), 0, 0) }
+            )
+        }
+        top.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = dp2(10f)
+        })
+        card.addView(top)
+
+        val buttons = Ui.row(host).apply { setPadding(0, dp2(6f), 0, 0) }
+        val compareBtn = Ui.text(host, host.getString(R.string.compare_open), 11f, host.getColor(R.color.accent), bold = true).apply {
+            setPadding(dp2(4f), dp2(6f), dp2(10f), dp2(6f))
+        }
+        Ui.clickable(compareBtn) { showCompareDialog(result) }
+        buttons.addView(compareBtn)
+        val playBtn = Ui.text(host, host.getString(R.string.play), 11f, host.getColor(R.color.text_secondary), bold = true).apply {
+            setPadding(dp2(4f), dp2(6f), dp2(10f), dp2(6f))
+        }
+        Ui.clickable(playBtn) { host.playVideo(result.outputUri) }
+        buttons.addView(playBtn)
+        val shareBtn = Ui.text(host, host.getString(R.string.share), 11f, host.getColor(R.color.text_secondary), bold = true).apply {
+            setPadding(dp2(4f), dp2(6f), dp2(10f), dp2(6f))
+        }
+        Ui.clickable(shareBtn) { host.shareVideo(result.outputUri) }
+        buttons.addView(shareBtn)
+        card.addView(buttons)
+        return card
+    }
+
+    private fun showCompareDialog(result: CompressResult) {
+        val sourceUri = result.sourceUri ?: return
+        val panel = ComparePanel(
+            host = host,
+            sourceUri = sourceUri,
+            outputUri = result.outputUri,
+            sourceBytes = result.sourceBytes,
+            outputBytes = result.outputBytes,
+            sourceDurationUs = result.sourceDurationUs,
+            outputDurationUs = result.durationUs,
+            trimStartUs = result.trimStartUs,
+            trimEndUs = result.trimEndUs
+        )
+        val dialog = MaterialAlertDialogBuilder(host)
+            .setTitle(R.string.compare_title)
+            .setView(panel.build())
+            .setNegativeButton(R.string.close, null)
+            .create()
+        dialog.setOnDismissListener { panel.release() }
+        dialog.show()
+    }
+
+    private fun startOver() {
+        Session.clear()
+        CompressManager.reset()
+        trimStartUs = 0L
+        trimEndUs = 0L
+        lastRenderedKey = null
+        host.pickVideos()
+    }
+
     // -------------------------------------------------------------- helpers
+
+    private fun loadThumbnail(uri: Uri, target: ImageView) {
+        if (thumbCache.containsKey(uri)) {
+            thumbCache[uri]?.let { target.setImageBitmap(it) }
+            return
+        }
+        io.execute {
+            val retriever = MediaMetadataRetriever()
+            val bitmap: Bitmap? = try {
+                retriever.setDataSource(host, uri)
+                retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            } catch (t: Throwable) {
+                null
+            } finally {
+                runCatching { retriever.release() }
+            }
+            mainHandler.post {
+                thumbCache[uri] = bitmap
+                if (bitmap != null) target.setImageBitmap(bitmap)
+            }
+        }
+    }
 
     private fun checkHevcSupport() {
         io.execute {

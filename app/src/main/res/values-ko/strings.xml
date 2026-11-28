@@ -4,6 +4,7 @@
 
     <!-- 탭 -->
     <string name="tab_home">압축</string>
+    <string name="tab_tools">도구</string>
     <string name="tab_library">보관함</string>
     <string name="tab_settings">설정</string>
 
@@ -11,8 +12,10 @@
     <string name="home_title">동영상 용량 줄이기</string>
     <string name="home_subtitle">화면은 그대로, 용량만 가볍게</string>
     <string name="pick_video">동영상 선택</string>
-    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI</string>
+    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI — 한 개 또는 여러 개</string>
     <string name="pick_change">다른 영상 고르기</string>
+    <string name="probe_reading">영상을 읽는 중…</string>
+    <string name="probe_partial">파일 %1$d개는 읽을 수 없어 건너뛰었어요.</string>
     <string name="section_mode">압축 방식</string>
     <string name="mode_quality_title">화질 유지</string>
     <string name="mode_quality_badge">추천</string>
@@ -33,6 +36,7 @@
     <string name="target_under">%1$s 이하</string>
     <string name="target_hint">영상 길이에 맞춰 비트레이트를 계산해 목표 용량 아래로 맞춥니다.</string>
     <string name="start_compress">압축 시작</string>
+    <string name="start_compress_many">영상 %1$d개 압축</string>
     <string name="cancel">취소</string>
     <string name="info_duration">길이</string>
     <string name="info_resolution">해상도</string>
@@ -42,6 +46,25 @@
     <string name="info_audio_none">무음</string>
     <string name="est_output">예상 %1$s · %2$d%% 절감</string>
     <string name="est_background">Movies/SlimVideo에 저장됩니다</string>
+
+    <!-- 구간 자르기 -->
+    <string name="section_trim">구간 자르기</string>
+    <string name="trim_full">전체 구간</string>
+    <string name="trim_hint">양쪽 손잡이를 끌어 남길 부분만 고르세요.</string>
+    <string name="trim_selected">선택한 길이 %1$s</string>
+    <string name="trim_badge">구간 자름</string>
+
+    <!-- 대기열 -->
+    <string name="queue_count">영상 %1$d개</string>
+    <string name="queue_total">영상 %1$d개 · 총 %2$s</string>
+    <string name="queue_more">외 %1$d개</string>
+    <string name="queue_waiting">대기</string>
+    <string name="queue_done">완료</string>
+    <string name="queue_failed">실패</string>
+    <string name="batch_running_title">%2$d개 중 %1$d번째</string>
+    <string name="batch_done_title">모두 완료</string>
+    <string name="batch_summary">영상 %1$d개 · %2$s 절약</string>
+    <string name="batch_failed_note">%1$d개는 압축하지 못했어요</string>
 
     <!-- 압축 중 -->
     <string name="compressing">압축하는 중…</string>
@@ -61,10 +84,62 @@
     <string name="reduction_percent">%1$d%% 감소</string>
     <string name="play">재생</string>
     <string name="share">공유</string>
+    <string name="open">열기</string>
     <string name="compress_another">다른 영상</string>
     <string name="result_detail">%1$s · %2$s · %3$s</string>
     <string name="audio_dropped">이 기기에서 오디오를 변환하지 못해 무음 영상으로 저장했습니다.</string>
     <string name="share_failed">공유할 영상이 아직 없습니다</string>
+    <string name="open_failed">이 파일을 열 수 있는 앱이 없습니다.</string>
+
+    <!-- 전/후 비교 -->
+    <string name="compare_title">압축 전 / 후</string>
+    <string name="compare_hint_short">같은 시점</string>
+    <string name="compare_original">원본</string>
+    <string name="compare_compressed">압축본</string>
+    <string name="compare_loading">불러오는 중…</string>
+    <string name="compare_open">비교</string>
+
+    <!-- 원본 삭제 -->
+    <string name="delete_originals">원본 삭제 (용량 비우기)</string>
+    <string name="delete_originals_hint">고른 원본만 지우고 압축본은 그대로 남아요.</string>
+    <string name="delete_original_one">원본 영상 삭제</string>
+    <string name="delete_originals_title">원본 %1$d개를 지울까요?</string>
+    <string name="delete_originals_body">확인하면 원본 영상이 휴대폰에서 삭제됩니다. 압축본은 Movies/SlimVideo에 그대로 남아요. 되돌릴 수 없습니다.</string>
+    <string name="originals_deleted">원본을 삭제했어요</string>
+    <string name="originals_delete_cancelled">원본을 지우지 않았어요</string>
+    <string name="originals_delete_partial">원본 %2$d개 중 %1$d개 삭제</string>
+    <string name="originals_delete_failed">원본을 지우지 못했어요</string>
+
+    <!-- 도구 -->
+    <string name="tools_title">간편 도구</string>
+    <string name="tools_subtitle">영상에서 움짤이나 소리만 뽑아요</string>
+    <string name="tools_choose">무엇을 만들까요?</string>
+    <string name="tool_pick_hint">작업할 영상을 골라 주세요</string>
+    <string name="tool_gif_title">영상 → GIF</string>
+    <string name="tool_gif_desc">고른 순간을 가벼운 움짤로</string>
+    <string name="tool_audio_title">오디오 추출</string>
+    <string name="tool_audio_desc">소리만 .m4a 파일로 저장</string>
+    <string name="tool_single_video">도구는 한 번에 영상 하나로 작업해요.</string>
+    <string name="tool_another">처음으로</string>
+    <string name="gif_size">크기</string>
+    <string name="gif_size_value">%1$d p</string>
+    <string name="gif_fps">초당 프레임</string>
+    <string name="gif_frames">약 %1$d 프레임</string>
+    <string name="gif_size_estimate">약 %1$s</string>
+    <string name="gif_make">GIF 만들기</string>
+    <string name="gif_making">GIF 만드는 중…</string>
+    <string name="gif_done">GIF 완성</string>
+    <string name="gif_failed">GIF를 만들지 못했어요. 구간을 짧게 해 보세요.</string>
+    <string name="gif_save_folder">Pictures/SlimVideo에 저장</string>
+    <string name="audio_range">구간</string>
+    <string name="audio_whole">영상 전체</string>
+    <string name="audio_part">선택 구간</string>
+    <string name="audio_info">%1$s · %2$s</string>
+    <string name="audio_make">오디오 추출</string>
+    <string name="audio_making">오디오 뽑는 중…</string>
+    <string name="audio_done">오디오 완성</string>
+    <string name="audio_failed">이 영상에는 소리가 없어 뽑을 것이 없어요.</string>
+    <string name="audio_save_folder">Music/SlimVideo에 저장</string>
 
     <!-- 오류 -->
     <string name="failed">압축에 실패했습니다</string>
@@ -111,9 +186,11 @@
     <string name="notif_text">%1$s · %2$d%%</string>
     <string name="notif_done_title">압축 완료</string>
     <string name="notif_done_text">%1$s 준비됐습니다</string>
+    <string name="notif_done_many">영상 %1$d개 준비됐습니다</string>
 
     <!-- 권한 -->
     <string name="notif_permission_note">앱을 내려도 압축 진행 상황을 보려면 알림을 허용해 주세요.</string>
+
     <!-- 첫 실행 언어 선택 -->
     <string name="choose_language_title">언어를 선택하세요</string>
     <string name="choose_language_hint">설정에서 언제든 바꿀 수 있어요.</string>

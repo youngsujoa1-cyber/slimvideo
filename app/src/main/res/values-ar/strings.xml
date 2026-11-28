@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SlimVideo</string>
+
+    <!-- علامات التبويب -->
+    <string name="tab_home">ضغط</string>
+    <string name="tab_tools">أدوات</string>
+    <string name="tab_library">المكتبة</string>
+    <string name="tab_settings">الإعدادات</string>
+
+    <!-- الرئيسية -->
+    <string name="home_title">قلّل حجم فيديوهاتك</string>
+    <string name="home_subtitle">نفس الصورة بحجم أصغر بكثير</string>
+    <string name="pick_video">اختر فيديو</string>
+    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI — واحد أو أكثر</string>
+    <string name="pick_change">اختر غيره</string>
+    <string name="probe_reading">جارٍ قراءة الفيديو…</string>
+    <string name="probe_partial">تعذّرت قراءة %1$d ملف وتم تخطيها.</string>
+    <string name="section_mode">الضغط</string>
+    <string name="mode_quality_title">الحفاظ على الجودة</string>
+    <string name="mode_quality_badge">الأفضل</string>
+    <string name="mode_quality_desc" formatted="false">الدقة الأصلية، H.265 عالي الكفاءة، أقل بنسبة 40–65%</string>
+    <string name="mode_balance_title">توازن المشاركة</string>
+    <string name="mode_balance_desc">1080p / 720p — مناسب للدردشة والتواصل الاجتماعي</string>
+    <string name="mode_light_title">خفيف جدًا</string>
+    <string name="mode_light_desc">480p — أصغر ملف ممكن</string>
+    <string name="mode_target_title">حجم محدد</string>
+    <string name="mode_target_desc">اختر حدًا وسنحسب معدل البت لك</string>
+    <string name="section_codec">ترميز الإخراج</string>
+    <string name="codec_hevc">H.265 · أصغر ملف</string>
+    <string name="codec_h264">H.264 · يعمل في كل مكان</string>
+    <string name="codec_hevc_hint">يمنح H.265 الجودة نفسها بحجم أصغر. قد تحتاج المشغلات القديمة إلى H.264.</string>
+    <string name="codec_h264_hint">يعمل H.264 على كل هاتف وتلفاز وموقع رفع.</string>
+    <string name="hevc_unsupported">لا يوجد في هذا الهاتف مُرمّز H.265 — سيُحفظ الفيديو بصيغة H.264.</string>
+    <string name="section_target">الحجم المستهدف</string>
+    <string name="target_under">أقل من %1$s</string>
+    <string name="target_hint">يُحسب معدل البت من مدة الفيديو ليبقى الناتج تحت الحد.</string>
+    <string name="start_compress">اضغط</string>
+    <string name="start_compress_many">ضغط %1$d فيديوهات</string>
+    <string name="cancel">إلغاء</string>
+    <string name="info_duration">المدة</string>
+    <string name="info_resolution">الدقة</string>
+    <string name="info_size">الحجم</string>
+    <string name="info_codec">الترميز</string>
+    <string name="info_audio">الصوت</string>
+    <string name="info_audio_none">بلا صوت</string>
+    <string name="est_output">نحو %1$s · أقل بنسبة %2$d%%</string>
+    <string name="est_background">يُحفظ في Movies/SlimVideo</string>
+
+    <!-- القص -->
+    <string name="section_trim">قص</string>
+    <string name="trim_full">الفيديو كامل</string>
+    <string name="trim_hint">اسحب المقبضين لتبقي الجزء الذي تريده فقط.</string>
+    <string name="trim_selected">المحدد %1$s</string>
+    <string name="trim_badge">مقصوص</string>
+
+    <!-- قائمة الانتظار -->
+    <string name="queue_count">%1$d فيديوهات</string>
+    <string name="queue_total">%1$d فيديوهات · %2$s إجمالًا</string>
+    <string name="queue_more">و%1$d أخرى</string>
+    <string name="queue_waiting">في الانتظار</string>
+    <string name="queue_done">تم</string>
+    <string name="queue_failed">فشل</string>
+    <string name="batch_running_title">%1$d من %2$d</string>
+    <string name="batch_done_title">اكتمل الكل</string>
+    <string name="batch_summary">%1$d فيديوهات · توفير %2$s</string>
+    <string name="batch_failed_note">تعذّر ضغط %1$d</string>
+
+    <!-- أثناء الضغط -->
+    <string name="compressing">جارٍ الضغط…</string>
+    <string name="compressing_hint">أبقِ الشاشة مضاءة — ينتهي أسرع ويمكنك مغادرة التطبيق.</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="compressing_stage_video">ترميز الفيديو</string>
+    <string name="compressing_stage_audio">تحضير الصوت</string>
+    <string name="compressing_stage_finish">إنهاء العمل</string>
+    <string name="cancelled">أُلغي الضغط</string>
+
+    <!-- النتيجة -->
+    <string name="done_title">تم</string>
+    <string name="done_saved">حُفظ في Movies/SlimVideo</string>
+    <string name="before">قبل</string>
+    <string name="after">بعد</string>
+    <string name="saved_amount">توفير %1$s</string>
+    <string name="reduction_percent">أقل بنسبة %1$d%%</string>
+    <string name="play">تشغيل</string>
+    <string name="share">مشاركة</string>
+    <string name="open">فتح</string>
+    <string name="compress_another">فيديو آخر</string>
+    <string name="result_detail">%1$s · %2$s · %3$s</string>
+    <string name="audio_dropped">تعذّر تحويل الصوت على هذا الهاتف، لذا حُفظ الفيديو بلا صوت.</string>
+    <string name="share_failed">لا يوجد شيء للمشاركة بعد</string>
+    <string name="open_failed">لا يوجد تطبيق يفتح هذا الملف.</string>
+
+    <!-- المقارنة -->
+    <string name="compare_title">قبل / بعد</string>
+    <string name="compare_hint_short">اللحظة نفسها</string>
+    <string name="compare_original">الأصلي</string>
+    <string name="compare_compressed">المضغوط</string>
+    <string name="compare_loading">جارٍ التحميل…</string>
+    <string name="compare_open">مقارنة</string>
+
+    <!-- حذف الأصل -->
+    <string name="delete_originals">حذف الأصل (تفريغ المساحة)</string>
+    <string name="delete_originals_hint">تُحذف الملفات الأصلية التي اخترتها فقط. تبقى النسخ المضغوطة.</string>
+    <string name="delete_original_one">حذف الفيديو الأصلي</string>
+    <string name="delete_originals_title">حذف %1$d من الملفات الأصلية؟</string>
+    <string name="delete_originals_body">بعد التأكيد ستُحذف الفيديوهات الأصلية من هاتفك. تبقى النسخ المضغوطة في Movies/SlimVideo. لا يمكن التراجع.</string>
+    <string name="originals_deleted">حُذفت الملفات الأصلية</string>
+    <string name="originals_delete_cancelled">لم تُحذف الملفات الأصلية</string>
+    <string name="originals_delete_partial">حُذف %1$d من %2$d ملفات أصلية</string>
+    <string name="originals_delete_failed">تعذّر حذف الملفات الأصلية</string>
+
+    <!-- الأدوات -->
+    <string name="tools_title">أدوات سريعة</string>
+    <string name="tools_subtitle">صورة متحركة أو الصوت فقط، مباشرة من الفيديو</string>
+    <string name="tools_choose">ماذا تريد أن تصنع؟</string>
+    <string name="tool_pick_hint">اختر الفيديو للعمل عليه</string>
+    <string name="tool_gif_title">فيديو ← GIF</string>
+    <string name="tool_gif_desc">صورة متحركة خفيفة للحظة التي تختارها</string>
+    <string name="tool_audio_title">استخراج الصوت</string>
+    <string name="tool_audio_desc">احفظ الصوت فقط بصيغة .m4a</string>
+    <string name="tool_single_video">تعمل الأدوات على فيديو واحد في كل مرة.</string>
+    <string name="tool_another">البدء من جديد</string>
+    <string name="gif_size">الحجم</string>
+    <string name="gif_size_value">%1$d p</string>
+    <string name="gif_fps">إطارات في الثانية</string>
+    <string name="gif_frames">نحو %1$d إطارًا</string>
+    <string name="gif_size_estimate">نحو %1$s</string>
+    <string name="gif_make">إنشاء GIF</string>
+    <string name="gif_making">جارٍ إنشاء GIF…</string>
+    <string name="gif_done">GIF جاهز</string>
+    <string name="gif_failed">تعذّر إنشاء GIF. جرّب مقطعًا أقصر.</string>
+    <string name="gif_save_folder">حُفظ في Pictures/SlimVideo</string>
+    <string name="audio_range">المقطع</string>
+    <string name="audio_whole">الفيديو كامل</string>
+    <string name="audio_part">المقطع المحدد</string>
+    <string name="audio_info">%1$s · %2$s</string>
+    <string name="audio_make">استخراج الصوت</string>
+    <string name="audio_making">جارٍ استخراج الصوت…</string>
+    <string name="audio_done">الصوت جاهز</string>
+    <string name="audio_failed">هذا الفيديو بلا صوت، لذا لا يوجد ما يُستخرج.</string>
+    <string name="audio_save_folder">حُفظ في Music/SlimVideo</string>
+
+    <!-- الأخطاء -->
+    <string name="failed">فشل الضغط</string>
+    <string name="error_no_video_track">لم يُعثر على مسار فيديو في هذا الملف.</string>
+    <string name="error_unsupported">لا يستطيع هذا الهاتف فك ترميز صيغة الفيديو هذه.</string>
+    <string name="error_encoder">لا يوجد في هذا الهاتف مُرمّز فيديو صالح.</string>
+    <string name="error_storage">لا توجد مساحة كافية لحفظ النتيجة.</string>
+    <string name="error_generic">حدث خطأ. جرّب فيديو آخر.</string>
+    <string name="error_read">تعذّر فتح الملف.</string>
+    <string name="error_detail">التفاصيل: %1$s</string>
+
+    <!-- المكتبة -->
+    <string name="library_title">الفيديوهات المضغوطة</string>
+    <string name="library_empty">لم يُضغط شيء بعد</string>
+    <string name="library_empty_hint">اختر فيديو من تبويب الضغط وسيظهر هنا.</string>
+    <string name="library_reduction">أقل بنسبة %1$d%%</string>
+    <string name="library_delete_title">حذف هذا الفيديو؟</string>
+    <string name="library_delete_body">سيُحذف %1$s من هاتفك. لا يمكن التراجع.</string>
+    <string name="delete">حذف</string>
+    <string name="deleted">تم الحذف</string>
+    <string name="delete_failed">تعذّر حذف الفيديو</string>
+
+    <!-- الإعدادات -->
+    <string name="settings_language">اللغة</string>
+    <string name="settings_app_language">لغة التطبيق</string>
+    <string name="language_system">اتّباع لغة الهاتف</string>
+    <string name="settings_defaults">الافتراضيات</string>
+    <string name="settings_default_mode">الضغط الافتراضي</string>
+    <string name="settings_default_codec">الترميز الافتراضي</string>
+    <string name="settings_ads">الإعلانات</string>
+    <string name="settings_ads_body">تظهر لافتة في أسفل الشاشة، ويظهر إعلان بملء الشاشة مرة واحدة بعد ضغط الفيديو.</string>
+    <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_privacy_body">تُعالج الفيديوهات على هاتفك فقط. لا يُرفع شيء إلى أي خادم.</string>
+    <string name="settings_about">حول</string>
+    <string name="settings_version">الإصدار</string>
+    <string name="settings_engine">محرّك الضغط</string>
+    <string name="settings_engine_body">يستخدم مُرمّز الجهاز (H.264 / H.265) لتحويل سريع وموفّر للبطارية.</string>
+    <string name="close">إغلاق</string>
+    <string name="ok">حسنًا</string>
+
+    <!-- الإشعار -->
+    <string name="notif_channel">ضغط الفيديو</string>
+    <string name="notif_title">جارٍ ضغط الفيديو</string>
+    <string name="notif_text">%1$s · %2$d%%</string>
+    <string name="notif_done_title">اكتمل الضغط</string>
+    <string name="notif_done_text">%1$s جاهز</string>
+    <string name="notif_done_many">%1$d فيديوهات جاهزة</string>
+
+    <!-- الإذن -->
+    <string name="notif_permission_note">اسمح بالإشعارات لترى التقدّم أثناء وجود التطبيق في الخلفية.</string>
+
+    <!-- اختيار اللغة -->
+    <string name="choose_language_title">اختر لغتك</string>
+    <string name="choose_language_hint">يمكنك تغييرها في أي وقت من الإعدادات.</string>
+    <string name="choose_language_note">اضغط على لغة للمتابعة.</string>
+</resources>

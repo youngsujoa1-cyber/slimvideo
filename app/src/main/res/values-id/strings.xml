@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SlimVideo</string>
+
+    <!-- tab -->
+    <string name="tab_home">Kompres</string>
+    <string name="tab_tools">Alat</string>
+    <string name="tab_library">Galeri</string>
+    <string name="tab_settings">Pengaturan</string>
+
+    <!-- beranda -->
+    <string name="home_title">Perkecil video Anda</string>
+    <string name="home_subtitle">Gambar sama, ukuran jauh lebih kecil</string>
+    <string name="pick_video">Pilih video</string>
+    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI — satu atau banyak</string>
+    <string name="pick_change">Pilih yang lain</string>
+    <string name="probe_reading">Membaca video…</string>
+    <string name="probe_partial">%1$d file tidak dapat dibaca dan dilewati.</string>
+    <string name="section_mode">Kompresi</string>
+    <string name="mode_quality_title">Jaga kualitas</string>
+    <string name="mode_quality_badge">Terbaik</string>
+    <string name="mode_quality_desc" formatted="false">Resolusi asli, H.265 hemat, 40–65% lebih kecil</string>
+    <string name="mode_balance_title">Seimbang untuk berbagi</string>
+    <string name="mode_balance_desc">1080p / 720p — pas untuk chat dan media sosial</string>
+    <string name="mode_light_title">Sangat ringan</string>
+    <string name="mode_light_desc">480p — file sekecil mungkin</string>
+    <string name="mode_target_title">Sesuaikan ukuran</string>
+    <string name="mode_target_desc">Pilih batas, bitrate dihitung otomatis</string>
+    <string name="section_codec">Codec keluaran</string>
+    <string name="codec_hevc">H.265 · paling kecil</string>
+    <string name="codec_h264">H.264 · bisa diputar di mana saja</string>
+    <string name="codec_hevc_hint">H.265 menjaga kualitas dengan ukuran lebih kecil. Pemutar lama mungkin butuh H.264.</string>
+    <string name="codec_h264_hint">H.264 bisa diputar di semua ponsel, TV, dan situs unggah.</string>
+    <string name="hevc_unsupported">Ponsel ini tidak punya encoder H.265 — video disimpan sebagai H.264.</string>
+    <string name="section_target">Ukuran target</string>
+    <string name="target_under">Di bawah %1$s</string>
+    <string name="target_hint">Bitrate dihitung dari durasi agar hasilnya tetap di bawah batas.</string>
+    <string name="start_compress">Kompres</string>
+    <string name="start_compress_many">Kompres %1$d video</string>
+    <string name="cancel">Batal</string>
+    <string name="info_duration">Durasi</string>
+    <string name="info_resolution">Resolusi</string>
+    <string name="info_size">Ukuran</string>
+    <string name="info_codec">Codec</string>
+    <string name="info_audio">Audio</string>
+    <string name="info_audio_none">Tanpa audio</string>
+    <string name="est_output">Sekitar %1$s · %2$d%% lebih kecil</string>
+    <string name="est_background">Disimpan di Movies/SlimVideo</string>
+
+    <!-- potong -->
+    <string name="section_trim">Potong</string>
+    <string name="trim_full">Video penuh</string>
+    <string name="trim_hint">Geser kedua pegangan untuk menyimpan bagian yang diinginkan saja.</string>
+    <string name="trim_selected">Dipilih %1$s</string>
+    <string name="trim_badge">dipotong</string>
+
+    <!-- antrean -->
+    <string name="queue_count">%1$d video</string>
+    <string name="queue_total">%1$d video · total %2$s</string>
+    <string name="queue_more">dan %1$d lagi</string>
+    <string name="queue_waiting">Menunggu</string>
+    <string name="queue_done">Selesai</string>
+    <string name="queue_failed">Gagal</string>
+    <string name="batch_running_title">%1$d dari %2$d</string>
+    <string name="batch_done_title">Semua selesai</string>
+    <string name="batch_summary">%1$d video · %2$s dihemat</string>
+    <string name="batch_failed_note">%1$d tidak dapat dikompres</string>
+
+    <!-- mengompres -->
+    <string name="compressing">Mengompres…</string>
+    <string name="compressing_hint">Biarkan layar menyala — lebih cepat selesai dan Anda boleh keluar dari aplikasi.</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="compressing_stage_video">Mengenkode video</string>
+    <string name="compressing_stage_audio">Menyiapkan audio</string>
+    <string name="compressing_stage_finish">Menyelesaikan</string>
+    <string name="cancelled">Kompresi dibatalkan</string>
+
+    <!-- hasil -->
+    <string name="done_title">Selesai</string>
+    <string name="done_saved">Disimpan di Movies/SlimVideo</string>
+    <string name="before">Sebelum</string>
+    <string name="after">Sesudah</string>
+    <string name="saved_amount">%1$s dihemat</string>
+    <string name="reduction_percent">%1$d%% lebih kecil</string>
+    <string name="play">Putar</string>
+    <string name="share">Bagikan</string>
+    <string name="open">Buka</string>
+    <string name="compress_another">Video lain</string>
+    <string name="result_detail">%1$s · %2$s · %3$s</string>
+    <string name="audio_dropped">Audio tidak dapat dikonversi di ponsel ini, jadi video disimpan tanpa suara.</string>
+    <string name="share_failed">Belum ada yang bisa dibagikan</string>
+    <string name="open_failed">Tidak ada aplikasi yang bisa membuka file ini.</string>
+
+    <!-- perbandingan -->
+    <string name="compare_title">Sebelum / sesudah</string>
+    <string name="compare_hint_short">Momen sama</string>
+    <string name="compare_original">Asli</string>
+    <string name="compare_compressed">Dikompres</string>
+    <string name="compare_loading">Memuat…</string>
+    <string name="compare_open">Bandingkan</string>
+
+    <!-- hapus asli -->
+    <string name="delete_originals">Hapus file asli (kosongkan ruang)</string>
+    <string name="delete_originals_hint">Hanya file asli yang dipilih yang dihapus. Salinan terkompres tetap ada.</string>
+    <string name="delete_original_one">Hapus video asli</string>
+    <string name="delete_originals_title">Hapus %1$d file asli?</string>
+    <string name="delete_originals_body">Setelah dikonfirmasi, video asli akan dihapus dari ponsel. Salinan terkompres tetap di Movies/SlimVideo. Tidak dapat dibatalkan.</string>
+    <string name="originals_deleted">File asli dihapus</string>
+    <string name="originals_delete_cancelled">File asli tidak dihapus</string>
+    <string name="originals_delete_partial">%1$d dari %2$d file asli dihapus</string>
+    <string name="originals_delete_failed">File asli tidak dapat dihapus</string>
+
+    <!-- alat -->
+    <string name="tools_title">Alat cepat</string>
+    <string name="tools_subtitle">GIF atau hanya suaranya, langsung dari video</string>
+    <string name="tools_choose">Mau membuat apa?</string>
+    <string name="tool_pick_hint">Pilih video yang akan diolah</string>
+    <string name="tool_gif_title">Video → GIF</string>
+    <string name="tool_gif_desc">GIF ringan dari momen pilihan Anda</string>
+    <string name="tool_audio_title">Ekstrak audio</string>
+    <string name="tool_audio_desc">Simpan suaranya saja sebagai .m4a</string>
+    <string name="tool_single_video">Alat bekerja dengan satu video setiap kali.</string>
+    <string name="tool_another">Mulai lagi</string>
+    <string name="gif_size">Ukuran</string>
+    <string name="gif_size_value">%1$d p</string>
+    <string name="gif_fps">Bingkai per detik</string>
+    <string name="gif_frames">Sekitar %1$d bingkai</string>
+    <string name="gif_size_estimate">sekitar %1$s</string>
+    <string name="gif_make">Buat GIF</string>
+    <string name="gif_making">Membuat GIF…</string>
+    <string name="gif_done">GIF siap</string>
+    <string name="gif_failed">GIF tidak dapat dibuat. Coba rentang yang lebih pendek.</string>
+    <string name="gif_save_folder">Disimpan di Pictures/SlimVideo</string>
+    <string name="audio_range">Rentang</string>
+    <string name="audio_whole">Video penuh</string>
+    <string name="audio_part">Rentang dipilih</string>
+    <string name="audio_info">%1$s · %2$s</string>
+    <string name="audio_make">Ekstrak audio</string>
+    <string name="audio_making">Mengekstrak audio…</string>
+    <string name="audio_done">Audio siap</string>
+    <string name="audio_failed">Video ini tidak punya suara, jadi tidak ada yang bisa diekstrak.</string>
+    <string name="audio_save_folder">Disimpan di Music/SlimVideo</string>
+
+    <!-- error -->
+    <string name="failed">Kompresi gagal</string>
+    <string name="error_no_video_track">Tidak ada jalur video di file ini.</string>
+    <string name="error_unsupported">Ponsel ini tidak dapat mendekode format video ini.</string>
+    <string name="error_encoder">Ponsel ini tidak punya encoder video yang bisa dipakai.</string>
+    <string name="error_storage">Ruang tidak cukup untuk menyimpan hasil.</string>
+    <string name="error_generic">Terjadi masalah. Coba video lain.</string>
+    <string name="error_read">File tidak dapat dibuka.</string>
+    <string name="error_detail">Detail: %1$s</string>
+
+    <!-- galeri -->
+    <string name="library_title">Video terkompres</string>
+    <string name="library_empty">Belum ada yang dikompres</string>
+    <string name="library_empty_hint">Pilih video di tab Kompres dan hasilnya akan muncul di sini.</string>
+    <string name="library_reduction">%1$d%% lebih kecil</string>
+    <string name="library_delete_title">Hapus video ini?</string>
+    <string name="library_delete_body">%1$s akan dihapus dari ponsel. Tidak dapat dibatalkan.</string>
+    <string name="delete">Hapus</string>
+    <string name="deleted">Dihapus</string>
+    <string name="delete_failed">Video tidak dapat dihapus</string>
+
+    <!-- pengaturan -->
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_app_language">Bahasa aplikasi</string>
+    <string name="language_system">Ikuti bahasa ponsel</string>
+    <string name="settings_defaults">Bawaan</string>
+    <string name="settings_default_mode">Kompresi bawaan</string>
+    <string name="settings_default_codec">Codec bawaan</string>
+    <string name="settings_ads">Iklan</string>
+    <string name="settings_ads_body">Banner ada di paling bawah layar, dan satu iklan layar penuh muncul setelah video dikompres.</string>
+    <string name="settings_privacy">Privasi</string>
+    <string name="settings_privacy_body">Video diproses sepenuhnya di ponsel Anda. Tidak ada yang diunggah ke server.</string>
+    <string name="settings_about">Tentang</string>
+    <string name="settings_version">Versi</string>
+    <string name="settings_engine">Mesin kompresi</string>
+    <string name="settings_engine_body">Memakai encoder perangkat keras ponsel (H.264 / H.265) agar cepat dan hemat baterai.</string>
+    <string name="close">Tutup</string>
+    <string name="ok">OK</string>
+
+    <!-- notifikasi -->
+    <string name="notif_channel">Kompresi video</string>
+    <string name="notif_title">Mengompres video</string>
+    <string name="notif_text">%1$s · %2$d%%</string>
+    <string name="notif_done_title">Kompresi selesai</string>
+    <string name="notif_done_text">%1$s sudah siap</string>
+    <string name="notif_done_many">%1$d video sudah siap</string>
+
+    <!-- izin -->
+    <string name="notif_permission_note">Izinkan notifikasi untuk melihat kemajuan saat aplikasi di latar belakang.</string>
+
+    <!-- pilih bahasa -->
+    <string name="choose_language_title">Pilih bahasa</string>
+    <string name="choose_language_hint">Anda dapat mengubahnya kapan saja di Pengaturan.</string>
+    <string name="choose_language_note">Ketuk bahasa untuk melanjutkan.</string>
+</resources>

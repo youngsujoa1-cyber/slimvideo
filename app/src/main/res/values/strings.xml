@@ -4,6 +4,7 @@
 
     <!-- tabs -->
     <string name="tab_home">Compress</string>
+    <string name="tab_tools">Tools</string>
     <string name="tab_library">Library</string>
     <string name="tab_settings">Settings</string>
 
@@ -11,8 +12,10 @@
     <string name="home_title">Shrink your videos</string>
     <string name="home_subtitle">Same picture, a fraction of the size</string>
     <string name="pick_video">Choose a video</string>
-    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI</string>
+    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI — one or many</string>
     <string name="pick_change">Choose another</string>
+    <string name="probe_reading">Reading the video…</string>
+    <string name="probe_partial">%1$d file(s) could not be read and were skipped.</string>
     <string name="section_mode">Compression</string>
     <string name="mode_quality_title">Keep quality</string>
     <string name="mode_quality_badge">Best</string>
@@ -33,6 +36,7 @@
     <string name="target_under">Under %1$s</string>
     <string name="target_hint">Bitrate is calculated from the video length so the result stays under the limit.</string>
     <string name="start_compress">Compress</string>
+    <string name="start_compress_many">Compress %1$d videos</string>
     <string name="cancel">Cancel</string>
     <string name="info_duration">Length</string>
     <string name="info_resolution">Resolution</string>
@@ -42,6 +46,25 @@
     <string name="info_audio_none">No audio</string>
     <string name="est_output">About %1$s · %2$d%% smaller</string>
     <string name="est_background">Saved to Movies/SlimVideo</string>
+
+    <!-- trim -->
+    <string name="section_trim">Trim</string>
+    <string name="trim_full">Full video</string>
+    <string name="trim_hint">Drag both handles to keep only the part you want.</string>
+    <string name="trim_selected">Selected %1$s</string>
+    <string name="trim_badge">trimmed</string>
+
+    <!-- queue (batch) -->
+    <string name="queue_count">%1$d videos</string>
+    <string name="queue_total">%1$d videos · %2$s in total</string>
+    <string name="queue_more">and %1$d more</string>
+    <string name="queue_waiting">Waiting</string>
+    <string name="queue_done">Done</string>
+    <string name="queue_failed">Failed</string>
+    <string name="batch_running_title">%1$d of %2$d</string>
+    <string name="batch_done_title">All done</string>
+    <string name="batch_summary">%1$d videos · %2$s saved</string>
+    <string name="batch_failed_note">%1$d could not be compressed</string>
 
     <!-- compressing -->
     <string name="compressing">Compressing…</string>
@@ -61,10 +84,62 @@
     <string name="reduction_percent">%1$d%% smaller</string>
     <string name="play">Play</string>
     <string name="share">Share</string>
+    <string name="open">Open</string>
     <string name="compress_another">Another video</string>
     <string name="result_detail">%1$s · %2$s · %3$s</string>
     <string name="audio_dropped">Audio could not be converted on this phone, so the video was saved without sound.</string>
     <string name="share_failed">Nothing to share yet</string>
+    <string name="open_failed">No app can open this file.</string>
+
+    <!-- compare -->
+    <string name="compare_title">Before / after</string>
+    <string name="compare_hint_short">Same moment</string>
+    <string name="compare_original">Original</string>
+    <string name="compare_compressed">Compressed</string>
+    <string name="compare_loading">Loading…</string>
+    <string name="compare_open">Compare</string>
+
+    <!-- delete originals -->
+    <string name="delete_originals">Delete originals (free up space)</string>
+    <string name="delete_originals_hint">Only the originals you picked are removed. Compressed copies stay.</string>
+    <string name="delete_original_one">Delete the original video</string>
+    <string name="delete_originals_title">Delete %1$d originals?</string>
+    <string name="delete_originals_body">The original videos will be removed from your phone after you confirm. The compressed copies stay in Movies/SlimVideo. This cannot be undone.</string>
+    <string name="originals_deleted">Originals deleted</string>
+    <string name="originals_delete_cancelled">Originals were not deleted</string>
+    <string name="originals_delete_partial">%1$d of %2$d originals deleted</string>
+    <string name="originals_delete_failed">The originals could not be deleted</string>
+
+    <!-- tools -->
+    <string name="tools_title">Quick tools</string>
+    <string name="tools_subtitle">A GIF or just the sound, straight from a video</string>
+    <string name="tools_choose">What do you want to make?</string>
+    <string name="tool_pick_hint">Choose the video to work with</string>
+    <string name="tool_gif_title">Video → GIF</string>
+    <string name="tool_gif_desc">A light animated GIF of the moment you pick</string>
+    <string name="tool_audio_title">Extract audio</string>
+    <string name="tool_audio_desc">Save only the sound as an .m4a file</string>
+    <string name="tool_single_video">Tools work on one video at a time.</string>
+    <string name="tool_another">Start over</string>
+    <string name="gif_size">Size</string>
+    <string name="gif_size_value">%1$d p</string>
+    <string name="gif_fps">Frames per second</string>
+    <string name="gif_frames">About %1$d frames</string>
+    <string name="gif_size_estimate">about %1$s</string>
+    <string name="gif_make">Make GIF</string>
+    <string name="gif_making">Making GIF…</string>
+    <string name="gif_done">GIF ready</string>
+    <string name="gif_failed">The GIF could not be made. Try a shorter range.</string>
+    <string name="gif_save_folder">Saved to Pictures/SlimVideo</string>
+    <string name="audio_range">Range</string>
+    <string name="audio_whole">Whole video</string>
+    <string name="audio_part">Selected range</string>
+    <string name="audio_info">%1$s · %2$s</string>
+    <string name="audio_make">Extract audio</string>
+    <string name="audio_making">Extracting audio…</string>
+    <string name="audio_done">Audio ready</string>
+    <string name="audio_failed">This video has no sound, so there is nothing to extract.</string>
+    <string name="audio_save_folder">Saved to Music/SlimVideo</string>
 
     <!-- errors -->
     <string name="failed">Compression failed</string>
@@ -111,9 +186,11 @@
     <string name="notif_text">%1$s · %2$d%%</string>
     <string name="notif_done_title">Compression finished</string>
     <string name="notif_done_text">%1$s is ready</string>
+    <string name="notif_done_many">%1$d videos are ready</string>
 
     <!-- permission -->
     <string name="notif_permission_note">Allow notifications to see compression progress while the app is in the background.</string>
+
     <!-- 첫 실행 언어 선택 -->
     <string name="choose_language_title">Choose your language</string>
     <string name="choose_language_hint">You can change it anytime in Settings.</string>

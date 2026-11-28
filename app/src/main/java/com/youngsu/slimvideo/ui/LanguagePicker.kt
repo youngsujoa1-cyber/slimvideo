@@ -1,23 +1,31 @@
 package com.youngsu.slimvideo.ui
 
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import androidx.core.view.updatePadding
 import com.youngsu.slimvideo.R
 import com.youngsu.slimvideo.data.AppLanguage
 
 /**
- * 첫 실행 언어 선택 화면.
+ * 언어 고르기 화면 — **원형 국기 + 이름 + 라디오** 한 줄씩 (v1.1.0, 12개 언어).
  *
- * 앱을 처음 켰을 때 한 번만 뜬다. 목록에서 하나를 누르면 **그 자리에서 바로** 그 언어로 바뀌고
- * (AppCompat 로케일), 다시는 뜨지 않는다. 이후에는 `설정 → 앱 언어` 에서 언제든 바꾼다.
- *
- * 대화상자 대신 화면 전체를 덮는 뷰로 만들어 6개 항목이 잘리거나 가려지지 않게 했다.
+ * 첫 실행 때는 닫을 수 없고(고르기 전에는 앱을 쓸 수 없다), 설정에서 열 때는 X 로 닫는다.
+ * 줄을 누르면 그 자리에서 바로 그 언어로 바뀐다(AppCompat 로케일).
  */
-class LanguagePicker(host: MainActivity, private val onPick: (String) -> Unit) {
+class LanguagePicker(
+    private val host: MainActivity,
+    private val canClose: Boolean = false,
+    private val onPick: (String) -> Unit
+) {
+
+    /** 설정에서 열었을 때 X 를 눌렀을 때 할 일 */
+    var onClose: (() -> Unit)? = null
 
     val view: FrameLayout = FrameLayout(host).apply {
         setBackgroundColor(host.getColor(R.color.bg))
@@ -28,29 +36,36 @@ class LanguagePicker(host: MainActivity, private val onPick: (String) -> Unit) {
     init {
         val scroll = ScrollView(host).apply { isFillViewport = true }
         val col = Ui.column(host).apply {
-            setPadding(host.dp(22f), host.dp(14f), host.dp(22f), host.dp(24f))
+            setPadding(host.dp(20f), host.dp(14f), host.dp(20f), host.dp(24f))
         }
         scroll.addView(
             col,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
-        val logo = ImageView(host).apply {
-            setImageResource(R.drawable.hero_logo)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            layoutParams = LinearLayout.LayoutParams(host.dp(60f), host.dp(60f))
-        }
-        col.addView(logo)
-        col.addView(Ui.spacing(host, 16f))
-        col.addView(
+        val header = Ui.row(host)
+        header.addView(
             Ui.text(
                 host,
                 host.getString(R.string.choose_language_title),
                 23f,
                 host.getColor(R.color.text_primary),
                 bold = true
-            )
+            ),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         )
+        if (canClose) {
+            val close = FrameLayout(host).apply {
+                layoutParams = LinearLayout.LayoutParams(host.dp(38f), host.dp(38f))
+                background = Ui.rounded(host, host.getColor(R.color.surface_alt), 19f, ripple = true)
+            }
+            close.addView(Ui.icon(host, R.drawable.ic_close, 17f, host.getColor(R.color.text_secondary)).apply {
+                layoutParams = FrameLayout.LayoutParams(host.dp(17f), host.dp(17f), Gravity.CENTER)
+            })
+            Ui.clickable(close) { onClose?.invoke() }
+            header.addView(close)
+        }
+        col.addView(header)
         col.addView(
             Ui.text(
                 host,
@@ -59,23 +74,22 @@ class LanguagePicker(host: MainActivity, private val onPick: (String) -> Unit) {
                 host.getColor(R.color.text_secondary)
             ).apply { setPadding(0, host.dp(8f), 0, 0) }
         )
-
-        col.addView(Ui.spacing(host, 20f))
+        col.addView(Ui.spacing(host, 16f))
 
         val current = AppLanguage.currentTag()
-        AppLanguage.TAGS.forEach { tag ->
-            col.addView(buildRow(host, tag, selected = tag == current))
-            col.addView(Ui.spacing(host, 9f))
+        col.addView(buildRow(host, "", current = current.isEmpty()))
+        AppLanguage.LANGUAGES.forEach { language ->
+            col.addView(buildRow(host, language.tag, current = language.tag == current))
         }
 
-        col.addView(Ui.spacing(host, 6f))
+        col.addView(Ui.spacing(host, 10f))
         col.addView(
             Ui.text(
                 host,
                 host.getString(R.string.choose_language_note),
                 11.5f,
                 host.getColor(R.color.text_tertiary)
-            ).apply { gravity = android.view.Gravity.CENTER }
+            ).apply { gravity = Gravity.CENTER }
         )
 
         view.addView(
@@ -84,37 +98,73 @@ class LanguagePicker(host: MainActivity, private val onPick: (String) -> Unit) {
         )
     }
 
-    private fun buildRow(host: MainActivity, tag: String, selected: Boolean): View {
+    private fun buildRow(host: MainActivity, tag: String, current: Boolean): View {
         val row = Ui.row(host).apply {
-            setPadding(host.dp(16f), host.dp(15f), host.dp(14f), host.dp(15f))
+            setPadding(host.dp(12f), host.dp(9f), host.dp(12f), host.dp(9f))
             background = Ui.rounded(
                 host,
-                if (selected) host.getColor(R.color.accent_dim) else host.getColor(R.color.surface_alt),
-                18f,
-                if (selected) host.getColor(R.color.accent) else host.getColor(R.color.outline)
+                if (current) host.getColor(R.color.accent_dim) else host.getColor(R.color.surface_alt),
+                16f,
+                if (current) host.getColor(R.color.accent) else null
             )
         }
-        row.addView(
-            Ui.text(
-                host,
-                AppLanguage.label(host, tag),
-                15.5f,
-                if (selected) host.getColor(R.color.text_primary) else host.getColor(R.color.text_primary),
-                bold = selected
-            ),
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        val mark = ImageView(host).apply {
-            setImageResource(if (selected) R.drawable.ic_check else R.drawable.ic_arrow_down)
-            imageTintList = android.content.res.ColorStateList.valueOf(
-                if (selected) host.getColor(R.color.accent) else host.getColor(R.color.text_tertiary)
-            )
+        val flag = ImageView(host).apply {
+            setImageResource(AppLanguage.flagRes(tag))
+            contentDescription = AppLanguage.label(host, tag)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            if (!selected) rotation = -90f
-            layoutParams = LinearLayout.LayoutParams(host.dp(18f), host.dp(18f))
+            layoutParams = LinearLayout.LayoutParams(host.dp(30f), host.dp(30f))
         }
-        row.addView(mark)
+        row.addView(flag)
+
+        val names = Ui.column(host).apply {
+            addView(
+                Ui.text(host, AppLanguage.label(host, tag), 15f, host.getColor(R.color.text_primary), bold = true)
+            )
+            if (tag.isNotEmpty()) {
+                addView(
+                    Ui.text(host, AppLanguage.englishName(tag), 10.5f, host.getColor(R.color.text_tertiary)).apply {
+                        setPadding(0, host.dp(1f), 0, 0)
+                    }
+                )
+            }
+        }
+        row.addView(names, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = host.dp(12f)
+        })
+
+        // 라디오 — 고른 것만 보라 테두리 + 가운데 점
+        val radio = FrameLayout(host).apply {
+            layoutParams = LinearLayout.LayoutParams(host.dp(22f), host.dp(22f))
+        }
+        radio.addView(View(host).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setStroke(host.dp(1.6f), if (current) host.getColor(R.color.accent) else host.getColor(R.color.outline))
+            }
+            layoutParams = FrameLayout.LayoutParams(host.dp(20f), host.dp(20f), Gravity.CENTER)
+        })
+        if (current) {
+            radio.addView(View(host).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(host.getColor(R.color.accent))
+                }
+                layoutParams = FrameLayout.LayoutParams(host.dp(10f), host.dp(10f), Gravity.CENTER)
+            })
+        }
+        row.addView(radio)
+
         Ui.clickable(row) { onPick(tag) }
         return row
+    }
+
+    /** 화면 전체 여백 — 상태바·내비게이션 바 */
+    fun applyInsets(top: Int, bottom: Int) {
+        (view.getChildAt(0) as? ScrollView)?.let { scroll ->
+            (scroll.getChildAt(0) as? View)?.updatePadding(
+                left = host.dp(20f), top = top + host.dp(14f),
+                right = host.dp(20f), bottom = bottom + host.dp(24f)
+            )
+        }
     }
 }

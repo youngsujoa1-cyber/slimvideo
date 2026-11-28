@@ -1,112 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">精简视频</string>
+    <string name="app_name">SlimVideo</string>
 
+    <!-- 标签页 -->
     <string name="tab_home">压缩</string>
-    <string name="tab_library">视频库</string>
+    <string name="tab_tools">工具</string>
+    <string name="tab_library">相册</string>
     <string name="tab_settings">设置</string>
 
-    <string name="home_title">缩小视频体积</string>
-    <string name="home_subtitle">画质不变，体积更轻</string>
+    <!-- 首页 -->
+    <string name="home_title">给视频减重</string>
+    <string name="home_subtitle">画面不变，体积更小</string>
     <string name="pick_video">选择视频</string>
-    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI</string>
-    <string name="pick_change">选择其他视频</string>
+    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI — 一个或多个</string>
+    <string name="pick_change">换一个视频</string>
+    <string name="probe_reading">正在读取视频…</string>
+    <string name="probe_partial">有 %1$d 个文件无法读取，已跳过。</string>
     <string name="section_mode">压缩方式</string>
     <string name="mode_quality_title">保持画质</string>
     <string name="mode_quality_badge">推荐</string>
-    <string name="mode_quality_desc" formatted="false">保持原分辨率，H.265 高效编码，节省 40~65%</string>
+    <string name="mode_quality_desc" formatted="false">保持原分辨率，H.265 高效编码，减少 40–65%</string>
     <string name="mode_balance_title">分享均衡</string>
-    <string name="mode_balance_desc">1080p / 720p — 适合微信、社交平台发送</string>
+    <string name="mode_balance_desc">1080p / 720p — 适合聊天和社交分享</string>
     <string name="mode_light_title">超轻量</string>
-    <string name="mode_light_desc">480p — 最小的文件</string>
-    <string name="mode_target_title">指定体积</string>
-    <string name="mode_target_desc">设定目标体积，自动计算码率</string>
+    <string name="mode_light_desc">480p — 体积最小的文件</string>
+    <string name="mode_target_title">指定大小</string>
+    <string name="mode_target_desc">设定上限，自动计算码率</string>
     <string name="section_codec">输出编码</string>
     <string name="codec_hevc">H.265 · 体积最小</string>
-    <string name="codec_h264">H.264 · 随处可放</string>
-    <string name="codec_hevc_hint">H.265 在相同画质下体积更小。旧设备建议使用 H.264。</string>
-    <string name="codec_h264_hint">H.264 在任何手机、电视和上传网站上都能播放。</string>
-    <string name="hevc_unsupported">此手机没有 H.265 编码器，将保存为 H.264。</string>
-    <string name="section_target">目标体积</string>
-    <string name="target_under">%1$s 以下</string>
-    <string name="target_hint">根据视频时长计算码率，让结果不超过目标体积。</string>
+    <string name="codec_h264">H.264 · 随处播放</string>
+    <string name="codec_hevc_hint">H.265 在相同画质下体积更小，旧设备建议使用 H.264。</string>
+    <string name="codec_h264_hint">H.264 在任何手机、电视和上传网站都能播放。</string>
+    <string name="hevc_unsupported">这台手机没有 H.265 编码器，将保存为 H.264。</string>
+    <string name="section_target">目标大小</string>
+    <string name="target_under">小于 %1$s</string>
+    <string name="target_hint">根据视频时长计算码率，确保不超过上限。</string>
     <string name="start_compress">开始压缩</string>
+    <string name="start_compress_many">压缩 %1$d 个视频</string>
     <string name="cancel">取消</string>
-    <string name="info_duration">长度</string>
+    <string name="info_duration">时长</string>
     <string name="info_resolution">分辨率</string>
-    <string name="info_size">体积</string>
+    <string name="info_size">大小</string>
     <string name="info_codec">编码</string>
     <string name="info_audio">音频</string>
-    <string name="info_audio_none">无声</string>
-    <string name="est_output">约 %1$s · 节省 %2$d%%</string>
+    <string name="info_audio_none">无音频</string>
+    <string name="est_output">约 %1$s · 减少 %2$d%%</string>
     <string name="est_background">保存到 Movies/SlimVideo</string>
 
+    <!-- 裁剪 -->
+    <string name="section_trim">裁剪片段</string>
+    <string name="trim_full">整段视频</string>
+    <string name="trim_hint">拖动两端手柄，只保留需要的部分。</string>
+    <string name="trim_selected">已选 %1$s</string>
+    <string name="trim_badge">已裁剪</string>
+
+    <!-- 队列 -->
+    <string name="queue_count">%1$d 个视频</string>
+    <string name="queue_total">%1$d 个视频 · 共 %2$s</string>
+    <string name="queue_more">还有 %1$d 个</string>
+    <string name="queue_waiting">等待中</string>
+    <string name="queue_done">完成</string>
+    <string name="queue_failed">失败</string>
+    <string name="batch_running_title">第 %1$d / %2$d 个</string>
+    <string name="batch_done_title">全部完成</string>
+    <string name="batch_summary">%1$d 个视频 · 节省 %2$s</string>
+    <string name="batch_failed_note">%1$d 个未能压缩</string>
+
+    <!-- 压缩中 -->
     <string name="compressing">正在压缩…</string>
-    <string name="compressing_hint">保持屏幕开启会更快，离开应用也会继续。</string>
+    <string name="compressing_hint">保持屏幕开启会更快，也可以切换到其他应用。</string>
     <string name="progress_percent">%1$d%%</string>
-    <string name="compressing_stage_video">正在编码视频</string>
-    <string name="compressing_stage_audio">正在准备音频</string>
+    <string name="compressing_stage_video">编码视频</string>
+    <string name="compressing_stage_audio">准备音频</string>
     <string name="compressing_stage_finish">正在收尾</string>
     <string name="cancelled">已取消压缩</string>
 
-    <string name="done_title">压缩完成</string>
+    <!-- 结果 -->
+    <string name="done_title">完成</string>
     <string name="done_saved">已保存到 Movies/SlimVideo</string>
     <string name="before">压缩前</string>
     <string name="after">压缩后</string>
     <string name="saved_amount">节省 %1$s</string>
-    <string name="reduction_percent">缩小 %1$d%%</string>
+    <string name="reduction_percent">减少 %1$d%%</string>
     <string name="play">播放</string>
     <string name="share">分享</string>
+    <string name="open">打开</string>
     <string name="compress_another">其他视频</string>
     <string name="result_detail">%1$s · %2$s · %3$s</string>
-    <string name="audio_dropped">此手机无法转换音频，已保存为无声视频。</string>
-    <string name="share_failed">还没有可分享的视频</string>
+    <string name="audio_dropped">这台手机无法转换音频，已保存为无声视频。</string>
+    <string name="share_failed">还没有可分享的文件</string>
+    <string name="open_failed">没有可以打开此文件的应用。</string>
 
+    <!-- 前后对比 -->
+    <string name="compare_title">压缩前 / 后</string>
+    <string name="compare_hint_short">同一时刻</string>
+    <string name="compare_original">原片</string>
+    <string name="compare_compressed">压缩后</string>
+    <string name="compare_loading">加载中…</string>
+    <string name="compare_open">对比</string>
+
+    <!-- 删除原片 -->
+    <string name="delete_originals">删除原片（释放空间）</string>
+    <string name="delete_originals_hint">只删除选中的原片，压缩后的文件会保留。</string>
+    <string name="delete_original_one">删除原视频</string>
+    <string name="delete_originals_title">删除 %1$d 个原片？</string>
+    <string name="delete_originals_body">确认后原视频会从手机中删除，压缩后的文件仍留在 Movies/SlimVideo。此操作无法撤销。</string>
+    <string name="originals_deleted">已删除原片</string>
+    <string name="originals_delete_cancelled">未删除原片</string>
+    <string name="originals_delete_partial">已删除 %2$d 个原片中的 %1$d 个</string>
+    <string name="originals_delete_failed">无法删除原片</string>
+
+    <!-- 工具 -->
+    <string name="tools_title">快捷工具</string>
+    <string name="tools_subtitle">从视频中提取动图或声音</string>
+    <string name="tools_choose">要做什么？</string>
+    <string name="tool_pick_hint">选择要处理的视频</string>
+    <string name="tool_gif_title">视频 → GIF</string>
+    <string name="tool_gif_desc">把精彩的瞬间做成轻巧的动图</string>
+    <string name="tool_audio_title">提取音频</string>
+    <string name="tool_audio_desc">只把声音保存为 .m4a 文件</string>
+    <string name="tool_single_video">工具一次只处理一个视频。</string>
+    <string name="tool_another">重新开始</string>
+    <string name="gif_size">尺寸</string>
+    <string name="gif_size_value">%1$d p</string>
+    <string name="gif_fps">每秒帧数</string>
+    <string name="gif_frames">约 %1$d 帧</string>
+    <string name="gif_size_estimate">约 %1$s</string>
+    <string name="gif_make">制作 GIF</string>
+    <string name="gif_making">正在制作 GIF…</string>
+    <string name="gif_done">GIF 已生成</string>
+    <string name="gif_failed">无法制作 GIF，请选择更短的片段。</string>
+    <string name="gif_save_folder">已保存到 Pictures/SlimVideo</string>
+    <string name="audio_range">范围</string>
+    <string name="audio_whole">整段视频</string>
+    <string name="audio_part">所选片段</string>
+    <string name="audio_info">%1$s · %2$s</string>
+    <string name="audio_make">提取音频</string>
+    <string name="audio_making">正在提取音频…</string>
+    <string name="audio_done">音频已生成</string>
+    <string name="audio_failed">这个视频没有声音，无法提取。</string>
+    <string name="audio_save_folder">已保存到 Music/SlimVideo</string>
+
+    <!-- 错误 -->
     <string name="failed">压缩失败</string>
-    <string name="error_no_video_track">此文件中找不到视频。</string>
-    <string name="error_unsupported">此手机无法打开该视频格式。</string>
-    <string name="error_encoder">此手机没有可用的视频编码器。</string>
-    <string name="error_storage">保存空间不足。</string>
+    <string name="error_no_video_track">此文件中没有找到视频轨道。</string>
+    <string name="error_unsupported">这台手机无法解码该视频格式。</string>
+    <string name="error_encoder">这台手机没有可用的视频编码器。</string>
+    <string name="error_storage">没有足够空间保存结果。</string>
     <string name="error_generic">出现问题，请换一个视频试试。</string>
     <string name="error_read">无法打开文件。</string>
-    <string name="error_detail">错误详情: %1$s</string>
+    <string name="error_detail">详情：%1$s</string>
 
+    <!-- 相册 -->
     <string name="library_title">已压缩的视频</string>
-    <string name="library_empty">还没有压缩的视频</string>
-    <string name="library_empty_hint">在压缩页选择视频后会显示在这里。</string>
-    <string name="library_reduction">缩小 %1$d%%</string>
-    <string name="library_delete_title">要删除这个视频吗？</string>
-    <string name="library_delete_body">将从手机中删除 %1$s，无法恢复。</string>
+    <string name="library_empty">还没有压缩过视频</string>
+    <string name="library_empty_hint">在压缩标签页选择视频后会显示在这里。</string>
+    <string name="library_reduction">减少 %1$d%%</string>
+    <string name="library_delete_title">删除这个视频？</string>
+    <string name="library_delete_body">将从手机中删除 %1$s。此操作无法撤销。</string>
     <string name="delete">删除</string>
     <string name="deleted">已删除</string>
     <string name="delete_failed">无法删除视频</string>
 
+    <!-- 设置 -->
     <string name="settings_language">语言</string>
     <string name="settings_app_language">应用语言</string>
     <string name="language_system">跟随手机语言</string>
     <string name="settings_defaults">默认设置</string>
     <string name="settings_default_mode">默认压缩方式</string>
-    <string name="settings_default_codec">默认输出编码</string>
+    <string name="settings_default_codec">默认编码</string>
     <string name="settings_ads">广告</string>
-    <string name="settings_ads_body">横幅位于屏幕最下方，压缩结束后会显示一次全屏广告。</string>
+    <string name="settings_ads_body">横幅广告位于屏幕最底部，压缩完成后会显示一次全屏广告。</string>
     <string name="settings_privacy">隐私</string>
     <string name="settings_privacy_body">视频只在手机内处理，不会上传到服务器。</string>
     <string name="settings_about">关于</string>
     <string name="settings_version">版本</string>
     <string name="settings_engine">压缩引擎</string>
-    <string name="settings_engine_body">使用手机自带的硬件编码器（H.264 / H.265），速度快、更省电。</string>
+    <string name="settings_engine_body">使用手机自带的硬件编码器（H.264 / H.265），转换快速又省电。</string>
     <string name="close">关闭</string>
     <string name="ok">确定</string>
 
+    <!-- 通知 -->
     <string name="notif_channel">视频压缩</string>
     <string name="notif_title">正在压缩视频</string>
     <string name="notif_text">%1$s · %2$d%%</string>
     <string name="notif_done_title">压缩完成</string>
     <string name="notif_done_text">%1$s 已就绪</string>
+    <string name="notif_done_many">%1$d 个视频已就绪</string>
 
-    <string name="notif_permission_note">允许通知即可在离开应用时查看压缩进度。</string>
-    <!-- 첫 실행 언어 선택 -->
-    <string name="choose_language_title">请选择语言</string>
+    <!-- 权限 -->
+    <string name="notif_permission_note">允许通知后，即使离开应用也能看到压缩进度。</string>
+
+    <!-- 语言选择 -->
+    <string name="choose_language_title">选择语言</string>
     <string name="choose_language_hint">随时可以在设置中更改。</string>
-    <string name="choose_language_note">点一下即可立即应用。</string>
+    <string name="choose_language_note">点击语言即可继续。</string>
 </resources>

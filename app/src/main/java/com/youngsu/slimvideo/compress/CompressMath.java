@@ -144,6 +144,53 @@ public final class CompressMath {
         return Math.max(min, Math.min(max, value));
     }
 
+    // ------------------------------------------------------------ 구간 자르기
+
+    /**
+     * 자를 구간의 시작(마이크로초)을 안전한 값으로 정리한다.
+     * 길이를 모르면(0) 0, 끝보다 크거나 음수면 0 으로 본다.
+     */
+    public static long clampTrimStart(long durationUs, long trimStartUs, long trimEndUs) {
+        if (durationUs <= 0) return 0L;
+        long end = clampTrimEnd(durationUs, trimStartUs, trimEndUs);
+        return clampLong(trimStartUs, 0L, Math.max(0L, end - 100_000L));
+    }
+
+    /** 자를 구간의 끝(마이크로초). 0 이거나 길이보다 크면 영상 끝으로 본다. */
+    public static long clampTrimEnd(long durationUs, long trimStartUs, long trimEndUs) {
+        if (durationUs <= 0) return 0L;
+        if (trimEndUs <= 0 || trimEndUs > durationUs) return durationUs;
+        return clampLong(trimEndUs, Math.min(durationUs, 100_000L), durationUs);
+    }
+
+    /** 자른 뒤 실제로 인코딩할 길이 */
+    public static long effectiveDuration(long durationUs, long trimStartUs, long trimEndUs) {
+        if (durationUs <= 0) return 0L;
+        long start = clampTrimStart(durationUs, trimStartUs, trimEndUs);
+        long end = clampTrimEnd(durationUs, trimStartUs, trimEndUs);
+        return Math.max(100_000L, end - start);
+    }
+
+    /** 전체가 아니라 일부만 자르는지 (0.1초 이상 잘라낼 때만 true) */
+    public static boolean isTrimmed(long durationUs, long trimStartUs, long trimEndUs) {
+        if (durationUs <= 0) return false;
+        long start = clampTrimStart(durationUs, trimStartUs, trimEndUs);
+        long end = clampTrimEnd(durationUs, trimStartUs, trimEndUs);
+        return start > 100_000L || (durationUs - end) > 100_000L;
+    }
+
+    /**
+     * 자른 구간 안에서의 진행률(0~1). 원본 시각을 넘기면 된다.
+     * 구간 길이가 0 이면 0.
+     */
+    public static float trimmedProgress(long sourcePtsUs, long startUs, long endUs) {
+        long span = Math.max(1L, endUs - startUs);
+        double ratio = (sourcePtsUs - startUs) / (double) span;
+        if (ratio < 0d) return 0f;
+        if (ratio > 1d) return 1f;
+        return (float) ratio;
+    }
+
     public static long clampLong(long value, long min, long max) {
         return Math.max(min, Math.min(max, value));
     }

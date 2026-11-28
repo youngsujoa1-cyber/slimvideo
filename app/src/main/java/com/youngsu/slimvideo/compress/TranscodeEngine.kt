@@ -70,7 +70,11 @@ class TranscodeEngine(private val context: Context) {
     private class PreparedAudio(
         val extractor: MediaExtractor,
         val format: MediaFormat,
-        val tempFile: File?
+        val tempFile: File?,
+        /** 이 시각보다 앞의 오디오 샘플은 버린다 (구간 자르기) */
+        val skipBelowUs: Long,
+        /** 남길 오디오 길이 (0 이면 끝까지) */
+        val spanUs: Long
     )
 
     /**
@@ -114,6 +118,18 @@ class TranscodeEngine(private val context: Context) {
                 throw CompressException(CompressError.UNREADABLE, t, "[추출기] 트랙 정보 ${brief(t)}")
             }
 
+            // ---------------------------------------------------------- 1-1) 구간 자르기
+            // 시작 지점이 있으면 가장 가까운 키프레임부터 읽고, 그 앞 프레임은 그리지 않고 버린다.
+            // (프레임을 버리기만 하고 원본은 그대로 읽어야 디코더가 정상적으로 이어진다)
+            val rangeStartUs = request.rangeStartUs
+            val rangeEndUs = if (request.rangeEndUs > 0L) request.rangeEndUs else info.durationUs
+            val rangeSpanUs = (rangeEndUs - rangeStartUs).coerceAtLeast(1L)
+            if (rangeStartUs > 0L) {
+                runCatching { extractor.seekTo(rangeStartUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC) }
+                    .onFailure { Log.w(TAG, "구간 시작으로 이동하지 못했습니다", it) }
+                Log.i(TAG, "구간 자르기: ${rangeStartUs}us ~ ${rangeEndUs}us")
+            }
+
             // ---------------------------------------------------------- 2) 인코더
             val encoderSession = openEncoderWithFallback(plan)
             session = encoderSession
@@ -142,7 +158,8 @@ class TranscodeEngine(private val context: Context) {
 
             // ---------------------------------------------------------- 4) 오디오
             val audio = prepareAudio(
-                request, plan, targetFile.parentFile ?: context.cacheDir, isCancelled
+                request, plan, targetFile.parentFile ?: context.cacheDir,
+                rangeStartUs, rangeEndUs, isCancelled
             )
             audioExtractor = audio?.extractor
             audioTempFile = audio?.tempFile
@@ -150,7 +167,9 @@ class TranscodeEngine(private val context: Context) {
                 audioDropped = true
                 Log.w(TAG, "오디오를 살릴 수 없어 무음으로 진행")
             }
-            val copier = audio?.let { AudioTrackCopier(it.extractor, it.format) }
+            val copier = audio?.let {
+                AudioTrackCopier(it.extractor, it.format, it.skipBelowUs, it.spanUs)
+            }
 
             // ---------------------------------------------------------- 5) 디코더
             decoder = openDecoder(info.videoMime, sourceFormat, blitter.inputSurface)
@@ -177,7 +196,6 @@ class TranscodeEngine(private val context: Context) {
             /** 원본 PTS 를 0 부터 시작하도록 옮기는 값 */
             var ptsOffsetUs = -1L
             val frameIntervalUs = if (plan.outputFps > 0) 1_000_000L / plan.outputFps else 0L
-            val durationUs = if (info.durationUs > 0) info.durationUs else 1L
 
             fun startMuxer(videoFormat: MediaFormat) {
                 videoOutTrack = try {
@@ -304,8 +322,16 @@ class TranscodeEngine(private val context: Context) {
                                 inputEosQueued = true
                             } else {
                                 val sampleTime = videoExtractor.sampleTime.coerceAtLeast(0L)
-                                decoder.queueInputBuffer(inIndex, 0, size, sampleTime, 0)
-                                videoExtractor.advance()
+                                if (rangeEndUs > 0L && sampleTime >= rangeEndUs) {
+                                    // 자른 구간의 끝 — 더 읽지 않고 디코더에 끝을 알린다
+                                    decoder.queueInputBuffer(
+                                        inIndex, 0, 0, sampleTime, MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                                    )
+                                    inputEosQueued = true
+                                } else {
+                                    decoder.queueInputBuffer(inIndex, 0, size, sampleTime, 0)
+                                    videoExtractor.advance()
+                                }
                             }
                         }
                     }
@@ -323,7 +349,9 @@ class TranscodeEngine(private val context: Context) {
                     val isEos = frameInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                     lastActivityMs = android.os.SystemClock.elapsedRealtime()
                     val hasFrame = frameInfo.size > 0
-                    var render = hasFrame
+                    // 자른 구간 시작 전 프레임은 그리지 않는다 (키프레임 ~ 시작점 사이)
+                    val beforeRangeStart = hasFrame && frameInfo.presentationTimeUs < rangeStartUs
+                    var render = hasFrame && !beforeRangeStart
                     if (hasFrame && frameIntervalUs > 0 && !isEos && lastSourcePtsUs >= 0) {
                         // 프레임레이트 상한(예: 60fps → 30fps)에 맞춰 건너뛴다
                         if (frameInfo.presentationTimeUs - lastSourcePtsUs < frameIntervalUs * 0.85) {
@@ -333,6 +361,10 @@ class TranscodeEngine(private val context: Context) {
 
                     if (!hasFrame || !render) {
                         decoder.releaseOutputBuffer(outIndex, false)
+                        // 시작점 근처 프레임은 진행률만 조금 움직여 준다
+                        if (beforeRangeStart) {
+                            onProgress(0.02f)
+                        }
                     } else {
                         if (ptsOffsetUs < 0) ptsOffsetUs = frameInfo.presentationTimeUs.coerceAtLeast(0L)
                         val ptsUs = (frameInfo.presentationTimeUs - ptsOffsetUs).coerceAtLeast(0L)
@@ -369,8 +401,10 @@ class TranscodeEngine(private val context: Context) {
 
                 drainEncoder(false)
 
-                if (info.durationUs > 0) {
-                    val progress = ((lastSourcePtsUs.coerceAtLeast(0L).toFloat() / durationUs) * 0.93f)
+                if (rangeSpanUs > 0L && lastSourcePtsUs >= 0L) {
+                    val progress = CompressMath.trimmedProgress(
+                        lastSourcePtsUs, rangeStartUs, rangeEndUs
+                    ) * 0.93f
                     onProgress(progress.coerceIn(0f, 0.93f))
                 } else if (renderedFrames > 0) {
                     onProgress(0.5f)
@@ -567,14 +601,20 @@ class TranscodeEngine(private val context: Context) {
         request: CompressRequest,
         plan: CompressMath.Plan,
         dir: File,
+        rangeStartUs: Long,
+        rangeEndUs: Long,
         isCancelled: () -> Boolean
     ): PreparedAudio? {
         if (!plan.hasAudio()) return null
+        val spanUs = (rangeEndUs - rangeStartUs).coerceAtLeast(0L)
 
         if (plan.audioReencode) {
             val temp = File(dir, "audio_${System.currentTimeMillis()}.m4a")
             val ok = runCatching {
-                AudioAacConverter.convert(context, request.uri, temp, plan.audioBitrate, isCancelled)
+                AudioAacConverter.convert(
+                    context, request.uri, temp, plan.audioBitrate,
+                    rangeStartUs, rangeEndUs, isCancelled
+                )
             }.getOrDefault(false)
             if (ok && temp.length() > 0) {
                 val extractor = runCatching {
@@ -583,7 +623,10 @@ class TranscodeEngine(private val context: Context) {
                 val track = if (extractor != null) findTrack(extractor, "audio/") else -1
                 if (extractor != null && track >= 0) {
                     extractor.selectTrack(track)
-                    return PreparedAudio(extractor, extractor.getTrackFormat(track), temp)
+                    // 다시 만든 오디오는 0 부터 시작하므로 그대로 쓴다
+                    return PreparedAudio(
+                        extractor, extractor.getTrackFormat(track), temp, 0L, spanUs
+                    )
                 }
                 runCatching { extractor?.release() }
             }
@@ -600,6 +643,9 @@ class TranscodeEngine(private val context: Context) {
             return null
         }
         extractor.selectTrack(track)
+        if (rangeStartUs > 0L) {
+            runCatching { extractor.seekTo(rangeStartUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC) }
+        }
         val format = extractor.getTrackFormat(track)
         val mime = format.getString(MediaFormat.KEY_MIME)
         if (mime != MediaFormat.MIMETYPE_AUDIO_AAC) {
@@ -607,7 +653,7 @@ class TranscodeEngine(private val context: Context) {
             Log.w(TAG, "그대로 옮길 수 없는 오디오 코덱: $mime")
             return null
         }
-        return PreparedAudio(extractor, format, null)
+        return PreparedAudio(extractor, format, null, rangeStartUs, spanUs)
     }
 
     private fun findTrack(extractor: MediaExtractor, prefix: String): Int {
@@ -633,7 +679,11 @@ class TranscodeEngine(private val context: Context) {
      */
     private class AudioTrackCopier(
         private val extractor: MediaExtractor,
-        val format: MediaFormat
+        val format: MediaFormat,
+        /** 이 시각보다 앞의 샘플은 버린다 (구간 자르기) */
+        private val skipBelowUs: Long,
+        /** 남길 길이 (0 이면 끝까지) */
+        private val spanUs: Long
     ) {
         private val buffer: ByteBuffer = ByteBuffer.allocateDirect(AUDIO_BUFFER_BYTES)
         private val info = MediaCodec.BufferInfo()
@@ -651,17 +701,26 @@ class TranscodeEngine(private val context: Context) {
             if (primed) return
             primed = true
             hasCurrent = advance()
+            // 자른 구간 시작 전 샘플은 쓰지 않는다
+            while (hasCurrent && currentTimeUs < skipBelowUs) {
+                hasCurrent = advance()
+            }
         }
 
+        private fun withinSpan(relativeUs: Long): Boolean =
+            spanUs <= 0L || relativeUs < spanUs
+
         fun writeUntil(muxer: MediaMuxer, track: Int, ptsUs: Long) {
-            while (hasCurrent && (currentTimeUs - offsetUs) <= ptsUs) {
+            while (hasCurrent && (currentTimeUs - offsetUs) <= ptsUs &&
+                withinSpan(currentTimeUs - offsetUs)
+            ) {
                 writeCurrent(muxer, track)
                 hasCurrent = advance()
             }
         }
 
         fun writeAll(muxer: MediaMuxer, track: Int) {
-            while (hasCurrent) {
+            while (hasCurrent && withinSpan(currentTimeUs - offsetUs)) {
                 writeCurrent(muxer, track)
                 hasCurrent = advance()
             }
@@ -669,6 +728,7 @@ class TranscodeEngine(private val context: Context) {
 
         private fun writeCurrent(muxer: MediaMuxer, track: Int) {
             if (currentSize <= 0) return
+            if (!withinSpan(currentTimeUs - offsetUs)) return
             var pts = (currentTimeUs - offsetUs).coerceAtLeast(0L)
             if (pts <= lastWrittenUs) pts = lastWrittenUs + 1
             lastWrittenUs = pts

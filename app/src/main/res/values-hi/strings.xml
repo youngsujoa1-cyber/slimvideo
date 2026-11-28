@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SlimVideo</string>
+
+    <!-- टैब -->
+    <string name="tab_home">कंप्रेस</string>
+    <string name="tab_tools">टूल</string>
+    <string name="tab_library">लाइब्रेरी</string>
+    <string name="tab_settings">सेटिंग्स</string>
+
+    <!-- होम -->
+    <string name="home_title">वीडियो का आकार घटाएँ</string>
+    <string name="home_subtitle">वही तस्वीर, कई गुना छोटी फ़ाइल</string>
+    <string name="pick_video">वीडियो चुनें</string>
+    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI — एक या कई</string>
+    <string name="pick_change">दूसरा चुनें</string>
+    <string name="probe_reading">वीडियो पढ़ा जा रहा है…</string>
+    <string name="probe_partial">%1$d फ़ाइलें नहीं पढ़ी जा सकीं और छोड़ दी गईं।</string>
+    <string name="section_mode">कंप्रेशन</string>
+    <string name="mode_quality_title">गुणवत्ता बनाए रखें</string>
+    <string name="mode_quality_badge">सर्वोत्तम</string>
+    <string name="mode_quality_desc" formatted="false">मूल रेज़ोल्यूशन, H.265 उच्च दक्षता, 40–65% कम</string>
+    <string name="mode_balance_title">शेयर संतुलन</string>
+    <string name="mode_balance_desc">1080p / 720p — चैट और सोशल के लिए</string>
+    <string name="mode_light_title">अल्ट्रा हल्का</string>
+    <string name="mode_light_desc">480p — सबसे छोटी फ़ाइल</string>
+    <string name="mode_target_title">आकार तय करें</string>
+    <string name="mode_target_desc">सीमा चुनें, बिटरेट अपने आप तय होगा</string>
+    <string name="section_codec">आउटपुट कोडेक</string>
+    <string name="codec_hevc">H.265 · सबसे छोटा</string>
+    <string name="codec_h264">H.264 · हर जगह चलता है</string>
+    <string name="codec_hevc_hint">H.265 वही गुणवत्ता छोटे आकार में देता है। पुराने प्लेयर में H.264 चाहिए हो सकता है।</string>
+    <string name="codec_h264_hint">H.264 हर फ़ोन, टीवी और अपलोड साइट पर चलता है।</string>
+    <string name="hevc_unsupported">इस फ़ोन में H.265 एनकोडर नहीं है — वीडियो H.264 में सेव होगा।</string>
+    <string name="section_target">लक्ष्य आकार</string>
+    <string name="target_under">%1$s से कम</string>
+    <string name="target_hint">अवधि से बिटरेट निकाला जाता है ताकि परिणाम सीमा के अंदर रहे।</string>
+    <string name="start_compress">कंप्रेस करें</string>
+    <string name="start_compress_many">%1$d वीडियो कंप्रेस करें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="info_duration">अवधि</string>
+    <string name="info_resolution">रेज़ोल्यूशन</string>
+    <string name="info_size">आकार</string>
+    <string name="info_codec">कोडेक</string>
+    <string name="info_audio">ऑडियो</string>
+    <string name="info_audio_none">ऑडियो नहीं</string>
+    <string name="est_output">लगभग %1$s · %2$d%% कम</string>
+    <string name="est_background">Movies/SlimVideo में सेव होगा</string>
+
+    <!-- काटें -->
+    <string name="section_trim">काटें</string>
+    <string name="trim_full">पूरा वीडियो</string>
+    <string name="trim_hint">दोनों हैंडल खींचकर सिर्फ़ मनचाहा हिस्सा रखें।</string>
+    <string name="trim_selected">चुना गया %1$s</string>
+    <string name="trim_badge">काटा गया</string>
+
+    <!-- कतार -->
+    <string name="queue_count">%1$d वीडियो</string>
+    <string name="queue_total">%1$d वीडियो · कुल %2$s</string>
+    <string name="queue_more">और %1$d</string>
+    <string name="queue_waiting">प्रतीक्षा</string>
+    <string name="queue_done">पूरा</string>
+    <string name="queue_failed">विफल</string>
+    <string name="batch_running_title">%2$d में से %1$d</string>
+    <string name="batch_done_title">सब तैयार</string>
+    <string name="batch_summary">%1$d वीडियो · %2$s बचा</string>
+    <string name="batch_failed_note">%1$d कंप्रेस नहीं हो सके</string>
+
+    <!-- कंप्रेस हो रहा है -->
+    <string name="compressing">कंप्रेस हो रहा है…</string>
+    <string name="compressing_hint">स्क्रीन चालू रखें — जल्दी पूरा होगा और आप ऐप छोड़ भी सकते हैं।</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="compressing_stage_video">वीडियो एनकोड हो रहा है</string>
+    <string name="compressing_stage_audio">ऑडियो तैयार हो रहा है</string>
+    <string name="compressing_stage_finish">अंतिम चरण</string>
+    <string name="cancelled">कंप्रेशन रद्द किया गया</string>
+
+    <!-- परिणाम -->
+    <string name="done_title">पूरा हुआ</string>
+    <string name="done_saved">Movies/SlimVideo में सेव किया</string>
+    <string name="before">पहले</string>
+    <string name="after">बाद</string>
+    <string name="saved_amount">%1$s बचा</string>
+    <string name="reduction_percent">%1$d%% कम</string>
+    <string name="play">चलाएँ</string>
+    <string name="share">शेयर</string>
+    <string name="open">खोलें</string>
+    <string name="compress_another">दूसरा वीडियो</string>
+    <string name="result_detail">%1$s · %2$s · %3$s</string>
+    <string name="audio_dropped">इस फ़ोन पर ऑडियो बदला नहीं जा सका, इसलिए वीडियो बिना आवाज़ के सेव हुआ।</string>
+    <string name="share_failed">अभी शेयर करने के लिए कुछ नहीं है</string>
+    <string name="open_failed">यह फ़ाइल कोई ऐप नहीं खोल सकता।</string>
+
+    <!-- तुलना -->
+    <string name="compare_title">पहले / बाद</string>
+    <string name="compare_hint_short">एक ही पल</string>
+    <string name="compare_original">मूल</string>
+    <string name="compare_compressed">कंप्रेस किया</string>
+    <string name="compare_loading">लोड हो रहा है…</string>
+    <string name="compare_open">तुलना</string>
+
+    <!-- मूल हटाएँ -->
+    <string name="delete_originals">मूल हटाएँ (जगह खाली करें)</string>
+    <string name="delete_originals_hint">सिर्फ़ चुने गए मूल हटते हैं। कंप्रेस की गई कॉपी बनी रहती हैं।</string>
+    <string name="delete_original_one">मूल वीडियो हटाएँ</string>
+    <string name="delete_originals_title">%1$d मूल हटाएँ?</string>
+    <string name="delete_originals_body">पुष्टि करने पर मूल वीडियो फ़ोन से हट जाएँगे। कंप्रेस की गई कॉपी Movies/SlimVideo में रहेंगी। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="originals_deleted">मूल हटा दिए गए</string>
+    <string name="originals_delete_cancelled">मूल नहीं हटाए गए</string>
+    <string name="originals_delete_partial">%2$d में से %1$d मूल हटाए गए</string>
+    <string name="originals_delete_failed">मूल हटाए नहीं जा सके</string>
+
+    <!-- टूल -->
+    <string name="tools_title">तेज़ टूल</string>
+    <string name="tools_subtitle">वीडियो से सीधे GIF या सिर्फ़ आवाज़</string>
+    <string name="tools_choose">क्या बनाना है?</string>
+    <string name="tool_pick_hint">काम करने के लिए वीडियो चुनें</string>
+    <string name="tool_gif_title">वीडियो → GIF</string>
+    <string name="tool_gif_desc">चुने हुए पल का हल्का एनिमेटेड GIF</string>
+    <string name="tool_audio_title">ऑडियो निकालें</string>
+    <string name="tool_audio_desc">सिर्फ़ आवाज़ को .m4a में सेव करें</string>
+    <string name="tool_single_video">टूल एक बार में एक वीडियो पर काम करते हैं।</string>
+    <string name="tool_another">फिर से शुरू</string>
+    <string name="gif_size">आकार</string>
+    <string name="gif_size_value">%1$d p</string>
+    <string name="gif_fps">प्रति सेकंड फ़्रेम</string>
+    <string name="gif_frames">लगभग %1$d फ़्रेम</string>
+    <string name="gif_size_estimate">लगभग %1$s</string>
+    <string name="gif_make">GIF बनाएँ</string>
+    <string name="gif_making">GIF बन रहा है…</string>
+    <string name="gif_done">GIF तैयार</string>
+    <string name="gif_failed">GIF नहीं बन सका। छोटा हिस्सा चुनें।</string>
+    <string name="gif_save_folder">Pictures/SlimVideo में सेव</string>
+    <string name="audio_range">हिस्सा</string>
+    <string name="audio_whole">पूरा वीडियो</string>
+    <string name="audio_part">चुना हुआ हिस्सा</string>
+    <string name="audio_info">%1$s · %2$s</string>
+    <string name="audio_make">ऑडियो निकालें</string>
+    <string name="audio_making">ऑडियो निकाला जा रहा है…</string>
+    <string name="audio_done">ऑडियो तैयार</string>
+    <string name="audio_failed">इस वीडियो में आवाज़ नहीं है, इसलिए निकालने के लिए कुछ नहीं है।</string>
+    <string name="audio_save_folder">Music/SlimVideo में सेव</string>
+
+    <!-- त्रुटियाँ -->
+    <string name="failed">कंप्रेशन विफल</string>
+    <string name="error_no_video_track">इस फ़ाइल में कोई वीडियो ट्रैक नहीं मिला।</string>
+    <string name="error_unsupported">यह फ़ोन इस वीडियो फ़ॉर्मेट को डिकोड नहीं कर सकता।</string>
+    <string name="error_encoder">इस फ़ोन में कोई उपयोगी वीडियो एनकोडर नहीं है।</string>
+    <string name="error_storage">नतीजा सेव करने के लिए जगह कम है।</string>
+    <string name="error_generic">कुछ गड़बड़ हुई। दूसरा वीडियो आज़माएँ।</string>
+    <string name="error_read">फ़ाइल खोली नहीं जा सकी।</string>
+    <string name="error_detail">विवरण: %1$s</string>
+
+    <!-- लाइब्रेरी -->
+    <string name="library_title">कंप्रेस किए वीडियो</string>
+    <string name="library_empty">अभी कुछ कंप्रेस नहीं हुआ</string>
+    <string name="library_empty_hint">कंप्रेस टैब में वीडियो चुनें, वह यहाँ दिखेगा।</string>
+    <string name="library_reduction">%1$d%% कम</string>
+    <string name="library_delete_title">यह वीडियो हटाएँ?</string>
+    <string name="library_delete_body">%1$s फ़ोन से हट जाएगा। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="delete">हटाएँ</string>
+    <string name="deleted">हटा दिया</string>
+    <string name="delete_failed">वीडियो हटाया नहीं जा सका</string>
+
+    <!-- सेटिंग्स -->
+    <string name="settings_language">भाषा</string>
+    <string name="settings_app_language">ऐप की भाषा</string>
+    <string name="language_system">फ़ोन की भाषा अपनाएँ</string>
+    <string name="settings_defaults">डिफ़ॉल्ट</string>
+    <string name="settings_default_mode">डिफ़ॉल्ट कंप्रेशन</string>
+    <string name="settings_default_codec">डिफ़ॉल्ट कोडेक</string>
+    <string name="settings_ads">विज्ञापन</string>
+    <string name="settings_ads_body">बैनर स्क्रीन के सबसे नीचे रहता है, और वीडियो कंप्रेस होने के बाद एक बार फ़ुल-स्क्रीन विज्ञापन आता है।</string>
+    <string name="settings_privacy">गोपनीयता</string>
+    <string name="settings_privacy_body">वीडियो सिर्फ़ आपके फ़ोन में प्रोसेस होते हैं। कुछ भी सर्वर पर नहीं भेजा जाता।</string>
+    <string name="settings_about">जानकारी</string>
+    <string name="settings_version">संस्करण</string>
+    <string name="settings_engine">कंप्रेशन इंजन</string>
+    <string name="settings_engine_body">फ़ोन का हार्डवेयर एनकोडर (H.264 / H.265) इस्तेमाल करता है, जिससे रूपांतरण तेज़ और बैटरी के लिए हल्का रहता है।</string>
+    <string name="close">बंद करें</string>
+    <string name="ok">ठीक</string>
+
+    <!-- सूचना -->
+    <string name="notif_channel">वीडियो कंप्रेशन</string>
+    <string name="notif_title">वीडियो कंप्रेस हो रहा है</string>
+    <string name="notif_text">%1$s · %2$d%%</string>
+    <string name="notif_done_title">कंप्रेशन पूरा</string>
+    <string name="notif_done_text">%1$s तैयार है</string>
+    <string name="notif_done_many">%1$d वीडियो तैयार हैं</string>
+
+    <!-- अनुमति -->
+    <string name="notif_permission_note">ऐप बैकग्राउंड में हो तब भी प्रगति देखने के लिए सूचनाएँ चालू करें।</string>
+
+    <!-- भाषा चुनें -->
+    <string name="choose_language_title">अपनी भाषा चुनें</string>
+    <string name="choose_language_hint">आप इसे सेटिंग्स में कभी भी बदल सकते हैं।</string>
+    <string name="choose_language_note">जारी रखने के लिए भाषा पर टैप करें।</string>
+</resources>

@@ -6,9 +6,9 @@
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.youngsu.slimvideo` |
-| 버전 | 1.0.2 (versionCode 3) |
+| 버전 | 1.1.0 (versionCode 4) |
 | minSdk / targetSdk | 26 (Android 8.0) / 36 (Android 16) |
-| 언어 | English(기본) · 한국어 · 日本語 · 中文 · Español |
+| 언어 | English(기본) · 한국어 · 日本語 · 中文 · Español · Português · Français · Deutsch · Bahasa Indonesia · Tiếng Việt · हिन्दी · العربية (12개, 원형 국기 선택) |
 | 광고 | AdMob 배너(최하단) + 압축 완료 후 전면 1회 — debug 는 Google 테스트 ID, release 는 실제 ID |
 
 ## 압축 방식 4가지
@@ -22,6 +22,16 @@
 
 출력 코덱은 H.265(최소 용량) / H.264(호환성) 중에서 고른다. 기기에 H.265 인코더가 없으면
 자동으로 H.264 로 저장하고 화면에 그 사실을 알려 준다.
+
+## v1.1.0 새 기능 (2026-11-28)
+
+| 기능 | 내용 |
+| --- | --- |
+| ✂️ **구간 자르기** | `RangeSlider` 로 시작·끝을 정하고 남는 길이를 함께 본다. `TranscodeEngine` 은 키프레임부터 읽어 시작 전 프레임을 버리고, 끝 시각에서 디코더에 EOS 를 넣는다. 오디오도 같은 구간만 옮기고(재인코딩 시 0 부터 다시 맞춤), 예상 용량은 **자른 길이**로 계산한다. |
+| 📦 **일괄 압축 + 원본 정리** | `ACTION_OPEN_DOCUMENT` + `EXTRA_ALLOW_MULTIPLE` 로 여러 영상을 고르고, `CompressManager` 가 대기열을 순서대로 처리하며 전체 진행률을 알린다. 한 영상이 실패해도 나머지는 계속한다. 끝나면 `원본 삭제(용량 비우기)` 로 **사용자가 확인한 뒤에만** 지운다(Android 11+ `MediaStore.createDeleteRequest` 시스템 창, 그 아래는 `DocumentsContract.deleteDocument`). |
+| 🎞️ **GIF · 오디오** | `GifWriter.java`(순수 Java, GIF89a + LZW + median cut 256색)로 구간·해상도·FPS 를 줄인 움짤을 만든다. 오디오는 `MediaExtractor` + `MediaMuxer` 로 AAC 를 그대로 `.m4a` 로 뽑고, AAC 가 아니면 `AudioAacConverter` 로 다시 만든다. |
+| 🔍 **전/후 비교** | 결과 화면에서 원본·압축본의 같은 시점 프레임을 나란히 놓고 슬라이더로 비교한다(원본은 자른 구간 기준, 압축본은 0 기준 시간축). |
+| 🌍 **12개 언어 + 원형 국기** | 첫 실행·설정에서 `flag_*.png`(원형) 목록으로 고른다. `values-pt/fr/de/id/vi/hi/ar` 추가, 아랍어 RTL, `locales_config` 동기화. |
 
 ## 엔진 구조 (외부 FFmpeg 없음)
 
@@ -40,9 +50,13 @@ MediaExtractor ──▶ MediaCodec(디코더) ──▶ SurfaceTexture(OES)
 - `GlBlitter.kt` — EGL14 + GLES20 + SurfaceTexture 로 디코더 프레임을 인코더 Surface 로 전달.
 - `TranscodeEngine.kt` — 디코드 → 렌더 → 인코드 → 먹싱 파이프라인, 프레임레이트 상한, 진행률, 취소.
 - `AudioAacConverter.kt` — AAC 가 아닌 오디오를 AAC 로 바꿔 임시 m4a 로 만든 뒤 최종 파일에 합친다.
-- `OutputStore.kt` — Movies/SlimVideo 저장 (Android 10+ MediaStore, 8~9 외부 저장소).
-- `CompressManager.kt` — 앱 전역 상태(StateFlow). 화면을 옮기거나 회전해도 작업이 이어진다.
+- `OutputStore.kt` — Movies/Pictures/Music 의 SlimVideo 폴더 저장 (Android 10+ MediaStore, 8~9 외부 저장소).
+- `CompressManager.kt` — 앱 전역 상태(StateFlow). **여러 영상 대기열**을 순서대로 처리하고 전체 진행률을 낸다.
 - `CompressService.kt` — 포그라운드 서비스(mediaProcessing) + 진행률 알림 + WakeLock.
+- `GifWriter.java` — 순수 Java GIF89a 인코더(LZW·median cut). `GifMaker.kt` 가 프레임을 꺼내 넘긴다.
+- `AudioExtractor.kt` — 영상에서 소리 트랙만 `.m4a` 로 뽑는다(구간 지원).
+- `ToolManager.kt` — 도구 탭 작업 상태(StateFlow).
+- `SourceCleanup.kt` — 원본 삭제 시스템 창/직접 삭제(사용자 확인 후에만).
 
 ### 회전·무음 처리
 
@@ -61,11 +75,11 @@ MediaExtractor ──▶ MediaCodec(디코더) ──▶ SurfaceTexture(OES)
 
 ## 화면
 
-- **압축 탭**: 영상 선택 → 썸네일·길이·해상도·용량·코덱 표시 → 4가지 모드 → 코덱 선택 →
-  (목표 용량 모드면) 용량 칩 → 예상 결과 → 압축 시작 → 진행률/취소 → 전/후 비교 카드.
+- **압축 탭**: 영상 한 개 또는 여러 개 선택 → (한 개면) 구간 자르기 카드 → 4가지 모드 → 코덱 →
+  (목표 용량 모드면) 용량 칩 → 예상 결과 → 압축 시작 → 대기열 진행률/취소 → 결과(전/후 비교, 원본 삭제).
+- **도구 탭**: 영상 선택 → **영상 → GIF**(구간·크기·FPS) 또는 **오디오 추출**(전체/구간) → 진행률 → 결과 공유·열기.
 - **보관함 탭**: Movies/SlimVideo 에 저장된 결과 목록, 재생·공유·삭제.
-- **설정 탭**: 앱 언어(기기 언어 따르기 / 한국어 / English / 日本語 / 中文 / Español), 기본 압축 방식,
-  기본 코덱, 광고·개인정보·엔진 안내, 버전.
+- **설정 탭**: 앱 언어(**원형 국기 12개 + 기기 언어 따르기**), 기본 압축 방식, 기본 코덱, 광고·개인정보·엔진 안내, 버전.
 - 화면 최하단 순서: **콘텐츠 → 하단 탭 바 → 배너 광고**. 하단 3버튼 내비게이션 바는 자동으로 숨기고
   인셋만큼 여백을 준다.
 
@@ -78,13 +92,27 @@ ANDROID_HOME=/workspace/buildenv/android-sdk \
 GRADLE_USER_HOME=/workspace/buildenv/gradle-home HOME=/workspace \
 ./gradlew lintDebug assembleDebug --offline
 
+# 단위 테스트 (JUnit4, 기기 없이 — GifWriter 구조·구간 계산·12개 언어 문자열 검증)
+./gradlew :app:testDebugUnitTest --offline
+
 # 순수 로직 JVM 검증 (기기 없이)
 rm -rf /tmp/slimcheck && mkdir -p /tmp/slimcheck
 /workspace/buildenv/jdk-17.0.21.1+2/bin/javac -d /tmp/slimcheck \
   app/src/main/java/com/youngsu/slimvideo/compress/*.java \
   tools/logic-check/CompressMathCheck.java
 /workspace/buildenv/jdk-17.0.21.1+2/bin/java -cp /tmp/slimcheck CompressMathCheck
+
+# GIF 를 실제 디코더(Java ImageIO)로 다시 읽어 확인
+rm -rf /tmp/gifcheck && mkdir -p /tmp/gifcheck
+/workspace/buildenv/jdk-17.0.21.1+2/bin/javac -d /tmp/gifcheck \
+  app/src/main/java/com/youngsu/slimvideo/compress/GifWriter.java \
+  tools/logic-check/GifWriterCheck.java
+/workspace/buildenv/jdk-17.0.21.1+2/bin/java -cp /tmp/gifcheck GifWriterCheck /tmp/slimout.gif
 ```
+
+- `testDebugUnitTest` **23개 통과**: GIF89a 구조(프레임 수·지연·팔레트·서브블록), 팔레트 색 보존,
+  잘못된 프레임 크기 거부, 구간 계산(클램프·길이·진행률·목표 용량), 12개 언어 키/서식 인자 일치, 국기 자산.
+- `GifWriterCheck` 6개 통과 + PIL 로도 8프레임·120ms·색 확인(2026-11-28).
 
 - `lintDebug` 통과 (error 0).
 - `assembleDebug` 통과 → `app/build/outputs/apk/debug/app-debug.apk`.

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SlimVideo</string>
+
+    <!-- abas -->
+    <string name="tab_home">Comprimir</string>
+    <string name="tab_tools">Ferramentas</string>
+    <string name="tab_library">Biblioteca</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <!-- início -->
+    <string name="home_title">Reduza seus vídeos</string>
+    <string name="home_subtitle">A mesma imagem, uma fração do tamanho</string>
+    <string name="pick_video">Escolher um vídeo</string>
+    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI — um ou vários</string>
+    <string name="pick_change">Escolher outro</string>
+    <string name="probe_reading">Lendo o vídeo…</string>
+    <string name="probe_partial">%1$d arquivo(s) não puderam ser lidos e foram ignorados.</string>
+    <string name="section_mode">Compressão</string>
+    <string name="mode_quality_title">Manter qualidade</string>
+    <string name="mode_quality_badge">Melhor</string>
+    <string name="mode_quality_desc" formatted="false">Resolução original, H.265 de alta eficiência, 40–65% menor</string>
+    <string name="mode_balance_title">Equilíbrio para compartilhar</string>
+    <string name="mode_balance_desc">1080p / 720p — feito para chat e redes sociais</string>
+    <string name="mode_light_title">Ultra leve</string>
+    <string name="mode_light_desc">480p — o menor arquivo possível</string>
+    <string name="mode_target_title">Ajustar a um tamanho</string>
+    <string name="mode_target_desc">Escolha um limite e calculamos o bitrate para você</string>
+    <string name="section_codec">Codec de saída</string>
+    <string name="codec_hevc">H.265 · menor arquivo</string>
+    <string name="codec_h264">H.264 · reproduz em qualquer lugar</string>
+    <string name="codec_hevc_hint">O H.265 mantém a qualidade com menos tamanho. Players antigos podem precisar de H.264.</string>
+    <string name="codec_h264_hint">O H.264 reproduz em qualquer celular, TV e site de upload.</string>
+    <string name="hevc_unsupported">Este celular não tem codificador H.265 — o vídeo será salvo como H.264.</string>
+    <string name="section_target">Tamanho alvo</string>
+    <string name="target_under">Menos de %1$s</string>
+    <string name="target_hint">O bitrate é calculado pela duração para o resultado ficar abaixo do limite.</string>
+    <string name="start_compress">Comprimir</string>
+    <string name="start_compress_many">Comprimir %1$d vídeos</string>
+    <string name="cancel">Cancelar</string>
+    <string name="info_duration">Duração</string>
+    <string name="info_resolution">Resolução</string>
+    <string name="info_size">Tamanho</string>
+    <string name="info_codec">Codec</string>
+    <string name="info_audio">Áudio</string>
+    <string name="info_audio_none">Sem áudio</string>
+    <string name="est_output">Cerca de %1$s · %2$d%% menor</string>
+    <string name="est_background">Salvo em Movies/SlimVideo</string>
+
+    <!-- corte -->
+    <string name="section_trim">Cortar</string>
+    <string name="trim_full">Vídeo inteiro</string>
+    <string name="trim_hint">Arraste as duas alças para manter só a parte que quiser.</string>
+    <string name="trim_selected">Selecionado %1$s</string>
+    <string name="trim_badge">cortado</string>
+
+    <!-- fila -->
+    <string name="queue_count">%1$d vídeos</string>
+    <string name="queue_total">%1$d vídeos · %2$s no total</string>
+    <string name="queue_more">e mais %1$d</string>
+    <string name="queue_waiting">Aguardando</string>
+    <string name="queue_done">Concluído</string>
+    <string name="queue_failed">Falhou</string>
+    <string name="batch_running_title">%1$d de %2$d</string>
+    <string name="batch_done_title">Tudo pronto</string>
+    <string name="batch_summary">%1$d vídeos · %2$s economizados</string>
+    <string name="batch_failed_note">%1$d não puderam ser comprimidos</string>
+
+    <!-- comprimindo -->
+    <string name="compressing">Comprimindo…</string>
+    <string name="compressing_hint">Mantenha a tela ligada — termina mais rápido e você pode sair do app.</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="compressing_stage_video">Codificando vídeo</string>
+    <string name="compressing_stage_audio">Preparando áudio</string>
+    <string name="compressing_stage_finish">Finalizando</string>
+    <string name="cancelled">Compressão cancelada</string>
+
+    <!-- resultado -->
+    <string name="done_title">Concluído</string>
+    <string name="done_saved">Salvo em Movies/SlimVideo</string>
+    <string name="before">Antes</string>
+    <string name="after">Depois</string>
+    <string name="saved_amount">%1$s economizados</string>
+    <string name="reduction_percent">%1$d%% menor</string>
+    <string name="play">Reproduzir</string>
+    <string name="share">Compartilhar</string>
+    <string name="open">Abrir</string>
+    <string name="compress_another">Outro vídeo</string>
+    <string name="result_detail">%1$s · %2$s · %3$s</string>
+    <string name="audio_dropped">Não foi possível converter o áudio neste celular, então o vídeo foi salvo sem som.</string>
+    <string name="share_failed">Ainda não há nada para compartilhar</string>
+    <string name="open_failed">Nenhum app consegue abrir este arquivo.</string>
+
+    <!-- comparação -->
+    <string name="compare_title">Antes / depois</string>
+    <string name="compare_hint_short">Mesmo momento</string>
+    <string name="compare_original">Original</string>
+    <string name="compare_compressed">Comprimido</string>
+    <string name="compare_loading">Carregando…</string>
+    <string name="compare_open">Comparar</string>
+
+    <!-- apagar originais -->
+    <string name="delete_originals">Apagar originais (liberar espaço)</string>
+    <string name="delete_originals_hint">Só os originais escolhidos são apagados. As cópias comprimidas ficam.</string>
+    <string name="delete_original_one">Apagar o vídeo original</string>
+    <string name="delete_originals_title">Apagar %1$d originais?</string>
+    <string name="delete_originals_body">Os vídeos originais serão removidos do celular após a confirmação. As cópias comprimidas ficam em Movies/SlimVideo. Não dá para desfazer.</string>
+    <string name="originals_deleted">Originais apagados</string>
+    <string name="originals_delete_cancelled">Os originais não foram apagados</string>
+    <string name="originals_delete_partial">%1$d de %2$d originais apagados</string>
+    <string name="originals_delete_failed">Não foi possível apagar os originais</string>
+
+    <!-- ferramentas -->
+    <string name="tools_title">Ferramentas rápidas</string>
+    <string name="tools_subtitle">Um GIF ou só o som, direto do vídeo</string>
+    <string name="tools_choose">O que você quer criar?</string>
+    <string name="tool_pick_hint">Escolha o vídeo para trabalhar</string>
+    <string name="tool_gif_title">Vídeo → GIF</string>
+    <string name="tool_gif_desc">Um GIF leve do momento que você escolher</string>
+    <string name="tool_audio_title">Extrair áudio</string>
+    <string name="tool_audio_desc">Salve só o som como .m4a</string>
+    <string name="tool_single_video">As ferramentas trabalham com um vídeo por vez.</string>
+    <string name="tool_another">Começar de novo</string>
+    <string name="gif_size">Tamanho</string>
+    <string name="gif_size_value">%1$d p</string>
+    <string name="gif_fps">Quadros por segundo</string>
+    <string name="gif_frames">Cerca de %1$d quadros</string>
+    <string name="gif_size_estimate">cerca de %1$s</string>
+    <string name="gif_make">Criar GIF</string>
+    <string name="gif_making">Criando GIF…</string>
+    <string name="gif_done">GIF pronto</string>
+    <string name="gif_failed">Não foi possível criar o GIF. Tente um trecho mais curto.</string>
+    <string name="gif_save_folder">Salvo em Pictures/SlimVideo</string>
+    <string name="audio_range">Trecho</string>
+    <string name="audio_whole">Vídeo inteiro</string>
+    <string name="audio_part">Trecho selecionado</string>
+    <string name="audio_info">%1$s · %2$s</string>
+    <string name="audio_make">Extrair áudio</string>
+    <string name="audio_making">Extraindo áudio…</string>
+    <string name="audio_done">Áudio pronto</string>
+    <string name="audio_failed">Este vídeo não tem som, então não há nada para extrair.</string>
+    <string name="audio_save_folder">Salvo em Music/SlimVideo</string>
+
+    <!-- erros -->
+    <string name="failed">A compressão falhou</string>
+    <string name="error_no_video_track">Nenhuma faixa de vídeo foi encontrada neste arquivo.</string>
+    <string name="error_unsupported">Este celular não consegue decodificar este formato de vídeo.</string>
+    <string name="error_encoder">Este celular não tem um codificador de vídeo utilizável.</string>
+    <string name="error_storage">Não há espaço suficiente para salvar o resultado.</string>
+    <string name="error_generic">Algo deu errado. Tente outro vídeo.</string>
+    <string name="error_read">Não foi possível abrir o arquivo.</string>
+    <string name="error_detail">Detalhes: %1$s</string>
+
+    <!-- biblioteca -->
+    <string name="library_title">Vídeos comprimidos</string>
+    <string name="library_empty">Nada comprimido ainda</string>
+    <string name="library_empty_hint">Escolha um vídeo na aba Comprimir e ele aparecerá aqui.</string>
+    <string name="library_reduction">%1$d%% menor</string>
+    <string name="library_delete_title">Apagar este vídeo?</string>
+    <string name="library_delete_body">%1$s será removido do celular. Não dá para desfazer.</string>
+    <string name="delete">Apagar</string>
+    <string name="deleted">Apagado</string>
+    <string name="delete_failed">Não foi possível apagar o vídeo</string>
+
+    <!-- ajustes -->
+    <string name="settings_language">Idioma</string>
+    <string name="settings_app_language">Idioma do app</string>
+    <string name="language_system">Seguir o idioma do celular</string>
+    <string name="settings_defaults">Padrões</string>
+    <string name="settings_default_mode">Compressão padrão</string>
+    <string name="settings_default_codec">Codec padrão</string>
+    <string name="settings_ads">Anúncios</string>
+    <string name="settings_ads_body">Um banner fica no final da tela e um anúncio de tela cheia aparece após comprimir um vídeo.</string>
+    <string name="settings_privacy">Privacidade</string>
+    <string name="settings_privacy_body">Os vídeos são processados só no seu celular. Nada é enviado a um servidor.</string>
+    <string name="settings_about">Sobre</string>
+    <string name="settings_version">Versão</string>
+    <string name="settings_engine">Motor de compressão</string>
+    <string name="settings_engine_body">Usa o codificador de hardware do celular (H.264 / H.265) para converter rápido e gastar pouca bateria.</string>
+    <string name="close">Fechar</string>
+    <string name="ok">OK</string>
+
+    <!-- notificação -->
+    <string name="notif_channel">Compressão de vídeo</string>
+    <string name="notif_title">Comprimindo vídeo</string>
+    <string name="notif_text">%1$s · %2$d%%</string>
+    <string name="notif_done_title">Compressão concluída</string>
+    <string name="notif_done_text">%1$s está pronto</string>
+    <string name="notif_done_many">%1$d vídeos estão prontos</string>
+
+    <!-- permissão -->
+    <string name="notif_permission_note">Permita as notificações para ver o progresso enquanto o app está em segundo plano.</string>
+
+    <!-- escolha de idioma -->
+    <string name="choose_language_title">Escolha seu idioma</string>
+    <string name="choose_language_hint">Você pode mudar a qualquer momento em Ajustes.</string>
+    <string name="choose_language_note">Toque em um idioma para continuar.</string>
+</resources>

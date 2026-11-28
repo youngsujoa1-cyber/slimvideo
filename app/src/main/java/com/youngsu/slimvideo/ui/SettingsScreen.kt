@@ -76,7 +76,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 iconRes = R.drawable.ic_settings,
                 title = host.getString(R.string.settings_app_language),
                 value = languageLabel()
-            ) { showLanguageDialog() }
+            ) { host.showLanguagePicker() }
         )
 
         col.addView(Ui.spacing(host, 18f))
@@ -172,21 +172,6 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
     private fun languageLabel(): String {
         val tag = AppLanguage.currentTag()
         return if (tag.isEmpty()) host.getString(R.string.language_system) else AppLanguage.label(host, tag)
-    }
-
-    private fun showLanguageDialog() {
-        val tags = AppLanguage.TAGS
-        val labels = tags.map { tag -> AppLanguage.label(host, tag) }.toTypedArray()
-        val current = tags.indexOf(AppLanguage.currentTag()).coerceAtLeast(0)
-        // 제목 + 단일 선택 목록만 쓴다 (설명 문구를 같이 넣으면 목록이 가려질 수 있다)
-        MaterialAlertDialogBuilder(host)
-            .setTitle(R.string.settings_app_language)
-            .setSingleChoiceItems(labels, current) { dialog, which ->
-                dialog.dismiss()
-                AppLanguage.apply(tags[which])
-            }
-            .setNegativeButton(R.string.close, null)
-            .show()
     }
 
     private fun modeLabel(mode: Int): String = when (mode) {

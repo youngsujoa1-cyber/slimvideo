@@ -91,22 +91,30 @@ class CompressService : Service() {
                     if (state is CompressManager.State.Running) sawRunning = true
                     when (state) {
                         is CompressManager.State.Running -> {
+                            val current = state.current
+                            val name = current?.info?.displayName ?: ""
                             postNotification(
                                 buildNotification(
                                     getString(
                                         R.string.notif_text,
-                                        state.info.displayName,
-                                        state.progress
+                                        name,
+                                        state.overall
                                     ),
-                                    state.progress,
-                                    indeterminate = state.progress <= 0
+                                    state.overall,
+                                    indeterminate = state.overall <= 0
                                 )
                             )
                         }
                         is CompressManager.State.Success -> {
+                            val name = state.results.firstOrNull()?.displayName ?: ""
+                            val text = if (state.results.size > 1) {
+                                getString(R.string.notif_done_many, state.results.size)
+                            } else {
+                                getString(R.string.notif_done_text, name)
+                            }
                             postNotification(
                                 buildNotification(
-                                    getString(R.string.notif_done_text, state.result.displayName),
+                                    text,
                                     100,
                                     indeterminate = false,
                                     title = getString(R.string.notif_done_title),

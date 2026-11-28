@@ -3,4 +3,5 @@
     <cache-path name="slimvideo_cache" path="." />
     <files-path name="slimvideo_files" path="." />
     <external-files-path name="slimvideo_external" path="." />
+    <external-path name="slimvideo_public" path="." />
 </paths>

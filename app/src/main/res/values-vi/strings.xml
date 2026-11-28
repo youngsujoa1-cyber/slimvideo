@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SlimVideo</string>
+
+    <!-- tab -->
+    <string name="tab_home">Nén</string>
+    <string name="tab_tools">Công cụ</string>
+    <string name="tab_library">Thư viện</string>
+    <string name="tab_settings">Cài đặt</string>
+
+    <!-- trang chủ -->
+    <string name="home_title">Giảm dung lượng video</string>
+    <string name="home_subtitle">Hình ảnh như cũ, dung lượng nhẹ hơn nhiều</string>
+    <string name="pick_video">Chọn video</string>
+    <string name="pick_hint">MP4 · MOV · MKV · WEBM · 3GP · M4V · AVI — một hoặc nhiều</string>
+    <string name="pick_change">Chọn video khác</string>
+    <string name="probe_reading">Đang đọc video…</string>
+    <string name="probe_partial">%1$d tệp không đọc được và đã bị bỏ qua.</string>
+    <string name="section_mode">Cách nén</string>
+    <string name="mode_quality_title">Giữ chất lượng</string>
+    <string name="mode_quality_badge">Tốt nhất</string>
+    <string name="mode_quality_desc" formatted="false">Giữ nguyên độ phân giải, H.265 hiệu quả cao, giảm 40–65%</string>
+    <string name="mode_balance_title">Cân bằng để chia sẻ</string>
+    <string name="mode_balance_desc">1080p / 720p — hợp để gửi chat và mạng xã hội</string>
+    <string name="mode_light_title">Siêu nhẹ</string>
+    <string name="mode_light_desc">480p — tệp nhỏ nhất có thể</string>
+    <string name="mode_target_title">Vừa một dung lượng</string>
+    <string name="mode_target_desc">Chọn mức tối đa, bitrate được tính tự động</string>
+    <string name="section_codec">Codec đầu ra</string>
+    <string name="codec_hevc">H.265 · nhỏ nhất</string>
+    <string name="codec_h264">H.264 · phát ở mọi nơi</string>
+    <string name="codec_hevc_hint">H.265 giữ chất lượng với dung lượng nhỏ hơn. Máy phát cũ có thể cần H.264.</string>
+    <string name="codec_h264_hint">H.264 phát được trên mọi điện thoại, TV và trang tải lên.</string>
+    <string name="hevc_unsupported">Điện thoại này không có bộ mã hóa H.265 — video sẽ được lưu dạng H.264.</string>
+    <string name="section_target">Dung lượng mục tiêu</string>
+    <string name="target_under">Dưới %1$s</string>
+    <string name="target_hint">Bitrate được tính theo độ dài để kết quả dưới mức giới hạn.</string>
+    <string name="start_compress">Nén</string>
+    <string name="start_compress_many">Nén %1$d video</string>
+    <string name="cancel">Hủy</string>
+    <string name="info_duration">Độ dài</string>
+    <string name="info_resolution">Độ phân giải</string>
+    <string name="info_size">Dung lượng</string>
+    <string name="info_codec">Codec</string>
+    <string name="info_audio">Âm thanh</string>
+    <string name="info_audio_none">Không có âm thanh</string>
+    <string name="est_output">Khoảng %1$s · giảm %2$d%%</string>
+    <string name="est_background">Lưu vào Movies/SlimVideo</string>
+
+    <!-- cắt -->
+    <string name="section_trim">Cắt đoạn</string>
+    <string name="trim_full">Cả video</string>
+    <string name="trim_hint">Kéo hai tay nắm để chỉ giữ phần bạn muốn.</string>
+    <string name="trim_selected">Đã chọn %1$s</string>
+    <string name="trim_badge">đã cắt</string>
+
+    <!-- hàng đợi -->
+    <string name="queue_count">%1$d video</string>
+    <string name="queue_total">%1$d video · tổng %2$s</string>
+    <string name="queue_more">và %1$d video nữa</string>
+    <string name="queue_waiting">Đang chờ</string>
+    <string name="queue_done">Xong</string>
+    <string name="queue_failed">Lỗi</string>
+    <string name="batch_running_title">%1$d trên %2$d</string>
+    <string name="batch_done_title">Tất cả đã xong</string>
+    <string name="batch_summary">%1$d video · tiết kiệm %2$s</string>
+    <string name="batch_failed_note">%1$d video không nén được</string>
+
+    <!-- đang nén -->
+    <string name="compressing">Đang nén…</string>
+    <string name="compressing_hint">Giữ màn hình sáng để nhanh hơn, bạn vẫn có thể rời ứng dụng.</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="compressing_stage_video">Đang mã hóa video</string>
+    <string name="compressing_stage_audio">Đang chuẩn bị âm thanh</string>
+    <string name="compressing_stage_finish">Đang hoàn tất</string>
+    <string name="cancelled">Đã hủy nén</string>
+
+    <!-- kết quả -->
+    <string name="done_title">Xong</string>
+    <string name="done_saved">Đã lưu vào Movies/SlimVideo</string>
+    <string name="before">Trước</string>
+    <string name="after">Sau</string>
+    <string name="saved_amount">Tiết kiệm %1$s</string>
+    <string name="reduction_percent">Giảm %1$d%%</string>
+    <string name="play">Phát</string>
+    <string name="share">Chia sẻ</string>
+    <string name="open">Mở</string>
+    <string name="compress_another">Video khác</string>
+    <string name="result_detail">%1$s · %2$s · %3$s</string>
+    <string name="audio_dropped">Không chuyển được âm thanh trên máy này nên video được lưu không tiếng.</string>
+    <string name="share_failed">Chưa có gì để chia sẻ</string>
+    <string name="open_failed">Không có ứng dụng nào mở được tệp này.</string>
+
+    <!-- so sánh -->
+    <string name="compare_title">Trước / sau</string>
+    <string name="compare_hint_short">Cùng thời điểm</string>
+    <string name="compare_original">Bản gốc</string>
+    <string name="compare_compressed">Bản nén</string>
+    <string name="compare_loading">Đang tải…</string>
+    <string name="compare_open">So sánh</string>
+
+    <!-- xóa bản gốc -->
+    <string name="delete_originals">Xóa bản gốc (dọn dung lượng)</string>
+    <string name="delete_originals_hint">Chỉ xóa những bản gốc bạn đã chọn. Bản nén vẫn được giữ.</string>
+    <string name="delete_original_one">Xóa video gốc</string>
+    <string name="delete_originals_title">Xóa %1$d bản gốc?</string>
+    <string name="delete_originals_body">Sau khi xác nhận, video gốc sẽ bị xóa khỏi điện thoại. Bản nén vẫn ở Movies/SlimVideo. Không thể hoàn tác.</string>
+    <string name="originals_deleted">Đã xóa bản gốc</string>
+    <string name="originals_delete_cancelled">Chưa xóa bản gốc</string>
+    <string name="originals_delete_partial">Đã xóa %1$d trong %2$d bản gốc</string>
+    <string name="originals_delete_failed">Không xóa được bản gốc</string>
+
+    <!-- công cụ -->
+    <string name="tools_title">Công cụ nhanh</string>
+    <string name="tools_subtitle">GIF hoặc chỉ âm thanh, lấy thẳng từ video</string>
+    <string name="tools_choose">Bạn muốn tạo gì?</string>
+    <string name="tool_pick_hint">Chọn video để xử lý</string>
+    <string name="tool_gif_title">Video → GIF</string>
+    <string name="tool_gif_desc">GIF nhẹ của khoảnh khắc bạn chọn</string>
+    <string name="tool_audio_title">Tách âm thanh</string>
+    <string name="tool_audio_desc">Chỉ lưu âm thanh thành tệp .m4a</string>
+    <string name="tool_single_video">Công cụ làm việc với từng video một.</string>
+    <string name="tool_another">Làm lại</string>
+    <string name="gif_size">Kích thước</string>
+    <string name="gif_size_value">%1$d p</string>
+    <string name="gif_fps">Khung hình mỗi giây</string>
+    <string name="gif_frames">Khoảng %1$d khung hình</string>
+    <string name="gif_size_estimate">khoảng %1$s</string>
+    <string name="gif_make">Tạo GIF</string>
+    <string name="gif_making">Đang tạo GIF…</string>
+    <string name="gif_done">GIF đã xong</string>
+    <string name="gif_failed">Không tạo được GIF. Hãy chọn đoạn ngắn hơn.</string>
+    <string name="gif_save_folder">Đã lưu vào Pictures/SlimVideo</string>
+    <string name="audio_range">Đoạn</string>
+    <string name="audio_whole">Cả video</string>
+    <string name="audio_part">Đoạn đã chọn</string>
+    <string name="audio_info">%1$s · %2$s</string>
+    <string name="audio_make">Tách âm thanh</string>
+    <string name="audio_making">Đang tách âm thanh…</string>
+    <string name="audio_done">Âm thanh đã xong</string>
+    <string name="audio_failed">Video này không có âm thanh nên không có gì để tách.</string>
+    <string name="audio_save_folder">Đã lưu vào Music/SlimVideo</string>
+
+    <!-- lỗi -->
+    <string name="failed">Nén thất bại</string>
+    <string name="error_no_video_track">Không tìm thấy luồng video trong tệp này.</string>
+    <string name="error_unsupported">Điện thoại này không giải mã được định dạng video này.</string>
+    <string name="error_encoder">Điện thoại này không có bộ mã hóa video dùng được.</string>
+    <string name="error_storage">Không đủ dung lượng để lưu kết quả.</string>
+    <string name="error_generic">Đã có lỗi. Hãy thử video khác.</string>
+    <string name="error_read">Không mở được tệp.</string>
+    <string name="error_detail">Chi tiết: %1$s</string>
+
+    <!-- thư viện -->
+    <string name="library_title">Video đã nén</string>
+    <string name="library_empty">Chưa có video nào được nén</string>
+    <string name="library_empty_hint">Chọn video ở tab Nén và kết quả sẽ xuất hiện ở đây.</string>
+    <string name="library_reduction">Giảm %1$d%%</string>
+    <string name="library_delete_title">Xóa video này?</string>
+    <string name="library_delete_body">%1$s sẽ bị xóa khỏi điện thoại. Không thể hoàn tác.</string>
+    <string name="delete">Xóa</string>
+    <string name="deleted">Đã xóa</string>
+    <string name="delete_failed">Không xóa được video</string>
+
+    <!-- cài đặt -->
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_app_language">Ngôn ngữ ứng dụng</string>
+    <string name="language_system">Theo ngôn ngữ điện thoại</string>
+    <string name="settings_defaults">Mặc định</string>
+    <string name="settings_default_mode">Cách nén mặc định</string>
+    <string name="settings_default_codec">Codec mặc định</string>
+    <string name="settings_ads">Quảng cáo</string>
+    <string name="settings_ads_body">Banner nằm ở cuối màn hình và một quảng cáo toàn màn hình hiện ra sau khi nén xong.</string>
+    <string name="settings_privacy">Quyền riêng tư</string>
+    <string name="settings_privacy_body">Video chỉ được xử lý trên điện thoại của bạn. Không có gì được tải lên máy chủ.</string>
+    <string name="settings_about">Giới thiệu</string>
+    <string name="settings_version">Phiên bản</string>
+    <string name="settings_engine">Bộ máy nén</string>
+    <string name="settings_engine_body">Dùng bộ mã hóa phần cứng của điện thoại (H.264 / H.265) để chuyển nhanh và đỡ tốn pin.</string>
+    <string name="close">Đóng</string>
+    <string name="ok">OK</string>
+
+    <!-- thông báo -->
+    <string name="notif_channel">Nén video</string>
+    <string name="notif_title">Đang nén video</string>
+    <string name="notif_text">%1$s · %2$d%%</string>
+    <string name="notif_done_title">Nén xong</string>
+    <string name="notif_done_text">%1$s đã sẵn sàng</string>
+    <string name="notif_done_many">%1$d video đã sẵn sàng</string>
+
+    <!-- quyền -->
+    <string name="notif_permission_note">Cho phép thông báo để xem tiến trình khi ứng dụng ở nền.</string>
+
+    <!-- chọn ngôn ngữ -->
+    <string name="choose_language_title">Chọn ngôn ngữ</string>
+    <string name="choose_language_hint">Bạn có thể đổi bất cứ lúc nào trong Cài đặt.</string>
+    <string name="choose_language_note">Chạm vào một ngôn ngữ để tiếp tục.</string>
+</resources>
