@@ -900,13 +900,16 @@ class HomeScreen(host: MainActivity) : Screen(host) {
 
     private fun buildResult(state: CompressManager.State.Success): View {
         return if (state.results.size == 1) {
-            buildSingleResult(state.results.first())
+            buildSingleResult(state.results.first(), state.failed)
         } else {
             buildBatchResult(state)
         }
     }
 
-    private fun buildSingleResult(result: CompressResult): View {
+    private fun buildSingleResult(
+        result: CompressResult,
+        failed: List<CompressManager.Failed> = emptyList()
+    ): View {
         val scroll = ScrollView(host).apply { isFillViewport = true }
         val col = Ui.column(host).apply {
             setPadding(dp2(20f), attachTop + dp2(10f), dp2(20f), dp2(28f))
@@ -915,6 +918,11 @@ class HomeScreen(host: MainActivity) : Screen(host) {
 
         col.addView(buildDoneHeader(host.getString(R.string.done_title)))
         col.addView(Ui.spacing(host, 16f))
+
+        if (failed.isNotEmpty()) {
+            col.addView(buildBanner(host.getString(R.string.batch_failed_note, failed.size), error = true))
+            col.addView(Ui.spacing(host, 12f))
+        }
 
         col.addView(buildSizeCompare(result))
         col.addView(Ui.spacing(host, 10f))
