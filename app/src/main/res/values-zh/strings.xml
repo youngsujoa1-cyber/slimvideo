@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">把精彩的瞬间做成轻巧的动图</string>
     <string name="tool_audio_title">提取音频</string>
     <string name="tool_audio_desc">只把声音保存为 .m4a 文件</string>
+    <string name="tool_need_video">选择视频后会直接用这个工具继续</string>
     <string name="tool_single_video">工具一次只处理一个视频。</string>
     <string name="tool_another">重新开始</string>
     <string name="gif_size">尺寸</string>

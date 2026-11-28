@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">GIF ringan dari momen pilihan Anda</string>
     <string name="tool_audio_title">Ekstrak audio</string>
     <string name="tool_audio_desc">Simpan suaranya saja sebagai .m4a</string>
+    <string name="tool_need_video">Pilih video, lalu lanjut dengan alat ini</string>
     <string name="tool_single_video">Alat bekerja dengan satu video setiap kali.</string>
     <string name="tool_another">Mulai lagi</string>
     <string name="gif_size">Ukuran</string>

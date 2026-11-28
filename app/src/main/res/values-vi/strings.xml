@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">GIF nhẹ của khoảnh khắc bạn chọn</string>
     <string name="tool_audio_title">Tách âm thanh</string>
     <string name="tool_audio_desc">Chỉ lưu âm thanh thành tệp .m4a</string>
+    <string name="tool_need_video">Chọn video để tiếp tục với công cụ này</string>
     <string name="tool_single_video">Công cụ làm việc với từng video một.</string>
     <string name="tool_another">Làm lại</string>
     <string name="gif_size">Kích thước</string>

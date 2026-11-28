@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">चुने हुए पल का हल्का एनिमेटेड GIF</string>
     <string name="tool_audio_title">ऑडियो निकालें</string>
     <string name="tool_audio_desc">सिर्फ़ आवाज़ को .m4a में सेव करें</string>
+    <string name="tool_need_video">वीडियो चुनें और इस टूल के साथ आगे बढ़ें</string>
     <string name="tool_single_video">टूल एक बार में एक वीडियो पर काम करते हैं।</string>
     <string name="tool_another">फिर से शुरू</string>
     <string name="gif_size">आकार</string>

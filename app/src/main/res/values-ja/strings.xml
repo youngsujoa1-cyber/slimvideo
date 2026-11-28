@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">選んだ瞬間を軽いアニメ GIF に</string>
     <string name="tool_audio_title">音声を抽出</string>
     <string name="tool_audio_desc">音だけを .m4a ファイルで保存</string>
+    <string name="tool_need_video">動画を選ぶと、このツールのまま続けられます</string>
     <string name="tool_single_video">ツールは1本ずつ作業します。</string>
     <string name="tool_another">最初から</string>
     <string name="gif_size">サイズ</string>

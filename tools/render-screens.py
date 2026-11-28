@@ -426,6 +426,53 @@ def screenshot_tools():
     return path
 
 
+def screenshot_tools_empty():
+    """v1.1.1 — 영상을 고르지 않은 도구 탭 (도구 카드 상시 노출) 목업"""
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    status_bar(d)
+
+    text(d, (52, 100), "간편 도구", 42, TEXT, bold=True)
+    text(d, (52, 156), "영상에서 움짤이나 소리만 뽑아요", 25, TEXT2)
+
+    # 영상 선택 카드 (아직 고르지 않음)
+    y = 216
+    card(d, [52, y, 1028, y + 210], 40)
+    d.ellipse([92, y + 45, 236, y + 189], fill=ACCENT_DIM)
+    d.rounded_rectangle([140, y + 96, 188, y + 138], radius=8, outline=ACCENT, width=4)
+    d.polygon([(154, y + 104), (154, y + 130), (176, y + 117)], fill=ACCENT)
+    text(d, (266, y + 55), "동영상 선택", 34, TEXT, bold=True)
+    text(d, (266, y + 112), "작업할 영상을 골라 주세요", 24, TEXT3)
+    # 오른쪽 화살표
+    d.line([962, y + 88, 994, y + 117], fill=TEXT3, width=5)
+    d.line([994, y + 117, 962, y + 146], fill=TEXT3, width=5)
+
+    # 도구 목록 — 영상이 없어도 늘 보인다
+    y += 250
+    text(d, (52, y), "무엇을 만들까요?", 24, TEXT2, bold=True)
+    y += 44
+    card(d, [52, y, 1028, y + 122], 30, SURFACE, OUTLINE)
+    d.ellipse([80, y + 34, 156, y + 110], fill=SURFACE_HIGH)
+    d.rounded_rectangle([100, y + 56, 136, y + 88], radius=6, outline=TEXT2, width=3)
+    d.line([136, y + 56, 136, y + 88], fill=TEXT2, width=3)
+    text(d, (180, y + 26), "영상 → GIF", 30, TEXT, bold=True)
+    text(d, (180, y + 72), "고른 순간을 가벼운 움짤로", 23, TEXT2)
+    y += 138
+    card(d, [52, y, 1028, y + 122], 30, SURFACE, OUTLINE)
+    d.ellipse([80, y + 34, 156, y + 110], fill=SURFACE_HIGH)
+    d.ellipse([106, y + 62, 130, y + 86], fill=TEXT2)
+    d.line([130, y + 62, 130, y + 48], fill=TEXT2, width=4)
+    text(d, (180, y + 26), "오디오 추출", 30, TEXT, bold=True)
+    text(d, (180, y + 72), "소리만 .m4a 파일로 저장", 23, TEXT2)
+
+    # 카드를 누를 때의 동작은 README·보고서에서 설명한다(화면에는 선택 전 문구가 없다)
+
+    bottom_bar(d, "도구")
+    path = os.path.join(OUT, "slim-video-v111-1-tools-empty.png")
+    img.save(path)
+    return path
+
+
 def screenshot_language():
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
@@ -480,5 +527,5 @@ def screenshot_language():
 
 
 if __name__ == "__main__":
-    for fn in (screenshot_trim, screenshot_batch, screenshot_compare, screenshot_tools, screenshot_language):
+    for fn in (screenshot_trim, screenshot_batch, screenshot_compare, screenshot_tools, screenshot_tools_empty, screenshot_language):
         print(fn())

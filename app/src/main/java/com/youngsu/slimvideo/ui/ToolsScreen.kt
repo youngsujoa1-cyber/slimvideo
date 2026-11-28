@@ -29,9 +29,12 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
 
 /**
- * 도구 탭 (v1.1.0) — 영상 → GIF 움짤, 영상 → 오디오(.m4a).
+ * 도구 탭 (v1.1.1) — 영상 → GIF 움짤, 영상 → 오디오(.m4a).
  *
  * 고른 영상에서 구간·해상도·FPS 를 정해 가볍게 만든다. 상태는 [ToolManager] 하나만 본다.
+ *
+ * v1.1.1 부터는 영상을 아직 고르지 않아도 두 도구 카드가 늘 보이고, 카드를 누르면
+ * 바로 영상 선택창이 떠서 고른 영상으로 그 도구가 이어진다.
  */
 class ToolsScreen(host: MainActivity) : Screen(host) {
 
@@ -46,6 +49,8 @@ class ToolsScreen(host: MainActivity) : Screen(host) {
 
     /** 고른 도구 (null 이면 아직 안 고름) */
     private var tool: ToolManager.Kind? = null
+    /** 도구를 누른 뒤 옵션 화면으로 내려 줄지 */
+    private var scrollToOptions = false
     private var gifShortSide = 360
     private var gifFps = 12
     /** 오디오: true 면 구간 선택 */
@@ -156,31 +161,57 @@ class ToolsScreen(host: MainActivity) : Screen(host) {
 
         val info = Session.info
         if (info == null) {
+            // v1.1.1 — 영상을 아직 고르지 않아도 도구 목록은 늘 보여 준다
             col.addView(buildPickCard())
+            col.addView(Ui.spacing(host, 18f))
+            addToolOptions(col)
+            if (tool != null) {
+                col.addView(Ui.spacing(host, 12f))
+                col.addView(
+                    Ui.text(host, host.getString(R.string.tool_need_video), 11.5f, host.getColor(R.color.text_tertiary)).apply {
+                        setLineSpacing(dp(2f).toFloat(), 1f)
+                    }
+                )
+            }
             return scroll
         }
 
         col.addView(buildVideoCard(info))
         col.addView(Ui.spacing(host, 18f))
 
+        addToolOptions(col)
+
+        var optionsView: View? = null
+        when (tool) {
+            ToolManager.Kind.GIF -> {
+                col.addView(Ui.spacing(host, 16f))
+                val options = buildGifOptions(info)
+                col.addView(options)
+                optionsView = options
+            }
+            ToolManager.Kind.AUDIO -> {
+                col.addView(Ui.spacing(host, 16f))
+                val options = buildAudioOptions(info)
+                col.addView(options)
+                optionsView = options
+            }
+            null -> Unit
+        }
+        val target = optionsView
+        if (scrollToOptions && target != null) {
+            scrollToOptions = false
+            scroll.post { scroll.smoothScrollTo(0, (target.top - dp(6f)).coerceAtLeast(0)) }
+        }
+        return scroll
+    }
+
+    /** 도구 목록 — 영상이 있든 없든 늘 같은 두 장을 보여 준다 */
+    private fun addToolOptions(col: LinearLayout) {
         col.addView(Ui.sectionTitle(host, host.getString(R.string.tools_choose)))
         col.addView(Ui.spacing(host, 8f))
         col.addView(toolOption(ToolManager.Kind.GIF, R.string.tool_gif_title, R.string.tool_gif_desc, R.drawable.ic_gif))
         col.addView(Ui.spacing(host, 8f))
         col.addView(toolOption(ToolManager.Kind.AUDIO, R.string.tool_audio_title, R.string.tool_audio_desc, R.drawable.ic_music))
-
-        when (tool) {
-            ToolManager.Kind.GIF -> {
-                col.addView(Ui.spacing(host, 16f))
-                col.addView(buildGifOptions(info))
-            }
-            ToolManager.Kind.AUDIO -> {
-                col.addView(Ui.spacing(host, 16f))
-                col.addView(buildAudioOptions(info))
-            }
-            null -> Unit
-        }
-        return scroll
     }
 
     private fun buildPickCard(): View {
@@ -271,8 +302,11 @@ class ToolsScreen(host: MainActivity) : Screen(host) {
         })
         Ui.clickable(card) {
             tool = kind
+            scrollToOptions = true
             lastRenderedKey = null
             render()
+            // 영상이 아직 없으면 곧바로 선택창을 띄운다 — 고르면 이 도구로 이어진다
+            if (Session.info == null) host.pickVideos()
         }
         return card
     }

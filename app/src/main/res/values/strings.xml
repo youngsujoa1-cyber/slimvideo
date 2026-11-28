@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">A light animated GIF of the moment you pick</string>
     <string name="tool_audio_title">Extract audio</string>
     <string name="tool_audio_desc">Save only the sound as an .m4a file</string>
+    <string name="tool_need_video">Choose a video and we\'ll carry on with this tool</string>
     <string name="tool_single_video">Tools work on one video at a time.</string>
     <string name="tool_another">Start over</string>
     <string name="gif_size">Size</string>

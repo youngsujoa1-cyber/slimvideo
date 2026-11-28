@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">Un GIF léger de l\'instant choisi</string>
     <string name="tool_audio_title">Extraire l\'audio</string>
     <string name="tool_audio_desc">Enregistrez seulement le son en .m4a</string>
+    <string name="tool_need_video">Choisissez une vidéo et nous continuons avec cet outil</string>
     <string name="tool_single_video">Les outils travaillent sur une vidéo à la fois.</string>
     <string name="tool_another">Recommencer</string>
     <string name="gif_size">Taille</string>

@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">Ein leichtes GIF vom gewählten Moment</string>
     <string name="tool_audio_title">Ton extrahieren</string>
     <string name="tool_audio_desc">Nur den Ton als .m4a speichern</string>
+    <string name="tool_need_video">Wähle ein Video, dann geht es mit diesem Werkzeug weiter</string>
     <string name="tool_single_video">Die Werkzeuge arbeiten mit einem Video auf einmal.</string>
     <string name="tool_another">Neu starten</string>
     <string name="gif_size">Größe</string>

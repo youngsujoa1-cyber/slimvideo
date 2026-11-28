@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">صورة متحركة خفيفة للحظة التي تختارها</string>
     <string name="tool_audio_title">استخراج الصوت</string>
     <string name="tool_audio_desc">احفظ الصوت فقط بصيغة .m4a</string>
+    <string name="tool_need_video">اختر فيديو وسنكمل بهذه الأداة</string>
     <string name="tool_single_video">تعمل الأدوات على فيديو واحد في كل مرة.</string>
     <string name="tool_another">البدء من جديد</string>
     <string name="gif_size">الحجم</string>

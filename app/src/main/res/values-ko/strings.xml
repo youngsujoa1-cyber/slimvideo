@@ -119,6 +119,7 @@
     <string name="tool_gif_desc">고른 순간을 가벼운 움짤로</string>
     <string name="tool_audio_title">오디오 추출</string>
     <string name="tool_audio_desc">소리만 .m4a 파일로 저장</string>
+    <string name="tool_need_video">영상을 고르면 이 도구로 바로 이어져요</string>
     <string name="tool_single_video">도구는 한 번에 영상 하나로 작업해요.</string>
     <string name="tool_another">처음으로</string>
     <string name="gif_size">크기</string>
