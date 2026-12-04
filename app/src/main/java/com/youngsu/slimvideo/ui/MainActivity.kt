@@ -29,6 +29,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.youngsu.slimvideo.BuildConfig
 import com.youngsu.slimvideo.R
 import com.youngsu.slimvideo.ads.AdManager
 import com.youngsu.slimvideo.compress.CompressManager
@@ -38,6 +39,8 @@ import com.youngsu.slimvideo.compress.SourceCleanup
 import com.youngsu.slimvideo.data.AppLanguage
 import com.youngsu.slimvideo.data.AppPrefs
 import com.youngsu.slimvideo.data.Session
+import com.youngsu.slimvideo.review.InAppReview
+import com.youngsu.slimvideo.review.ReviewPrompt
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -59,6 +62,10 @@ class MainActivity : AppCompatActivity() {
 
     /** 압축이 끝나 전면 광고를 아직 보여 주지 않았는지 */
     private var interstitialDue = false
+
+    /** 이번 실행에서 별점 팝업을 이미 요청했는지 (같은 versionCode 는 prefs 로도 막는다) */
+    private var reviewAsked = false
+
     private var wasRunning = false
 
     /** 저장소 권한(Android 9 이하)을 허용받은 뒤 실행할 동작 */
@@ -544,9 +551,35 @@ class MainActivity : AppCompatActivity() {
         // 결과가 먼저 보이도록 한 박자 뒤에
         window.decorView.postDelayed({
             if (!isFinishing && !isDestroyed) {
-                AdManager.showInterstitialIfReady(this) { }
+                AdManager.showInterstitialIfReady(this) { maybeAskForReview() }
             }
         }, 700)
+    }
+
+    // ------------------------------------------------------ 인앱 리뷰 (v1.1.2)
+
+    /**
+     * Google Play 인앱 리뷰(별점 팝업) — 압축을 한 번 끝낸 뒤 **versionCode 마다 한 번만** 요청한다.
+     * PlayCore 가 없는 기기·에뮬레이터에서는 [InAppReview] 가 조용히 넘어가므로 결과 화면은 그대로다.
+     */
+    private fun maybeAskForReview() {
+        if (reviewAsked) return
+        runCatching {
+            val prefs = AppPrefs.get(this)
+            val finished = CompressManager.state.value is CompressManager.State.Success
+            if (!ReviewPrompt.shouldAsk(
+                    askedVersion = prefs.reviewAskedVersion,
+                    currentVersion = BuildConfig.VERSION_CODE,
+                    hasFinishedWork = finished,
+                    onboarded = prefs.languageChosen
+                )
+            ) {
+                return
+            }
+            reviewAsked = true
+            prefs.reviewAskedVersion = BuildConfig.VERSION_CODE
+            InAppReview.request(this)
+        }
     }
 
     private fun handleIncoming(intent: Intent?) {

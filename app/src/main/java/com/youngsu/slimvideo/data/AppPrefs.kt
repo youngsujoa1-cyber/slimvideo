@@ -49,6 +49,11 @@ class AppPrefs private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_HEVC_SUPPORTED, false)
         set(value) = prefs.edit().putBoolean(KEY_HEVC_SUPPORTED, value).apply()
 
+    /** 인앱 리뷰(별점 팝업)를 마지막으로 요청한 versionCode — 버전마다 한 번만 조용히 묻는다 (v1.1.2) */
+    var reviewAskedVersion: Int
+        get() = prefs.getInt(KEY_REVIEW_ASKED_VERSION, 0)
+        set(value) = prefs.edit().putInt(KEY_REVIEW_ASKED_VERSION, value).apply()
+
     companion object {
         private const val KEY_MODE = "default_mode"
         private const val KEY_CODEC = "default_codec"
@@ -56,6 +61,7 @@ class AppPrefs private constructor(context: Context) {
         private const val KEY_LANG_CHOSEN = "language_chosen"
         private const val KEY_HEVC_CHECKED = "hevc_checked"
         private const val KEY_HEVC_SUPPORTED = "hevc_supported"
+        private const val KEY_REVIEW_ASKED_VERSION = "review_asked_version"
 
         @Volatile private var instance: AppPrefs? = null
 
